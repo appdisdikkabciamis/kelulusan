@@ -108,8 +108,31 @@
             font-size: 0.9rem;
         }
         @media (max-width: 991.98px) {
+            .navbar .container {
+                align-items: flex-start;
+                padding-left: 3rem;
+                padding-right: 3rem;
+            }
             .navbar-brand {
+                display: block;
+                width: 100%;
+                margin-right: 0;
                 font-size: 0.85rem;
+                line-height: 1.35;
+                white-space: normal;
+                text-align: left;
+            }
+            .navbar-brand-mobile-break {
+                display: block;
+            }
+            .header-banner h1 {
+                line-height: 1.35;
+                text-align: left;
+            }
+        }
+        @media (min-width: 992px) {
+            .navbar-brand-mobile-break {
+                display: none;
             }
         }
         
@@ -290,7 +313,7 @@
             <a class="navbar-brand" href="#">
                 <div class="d-flex flex-column lh-sm">
                     <span>Dinas Pendidikan Kabupaten Ciamis</span>
-                    <span>Bidang Pembinaan Sekolah Dasar dan<br>Sekolah Menengah Pertama</span>
+                    <span>Bidang Pembinaan Sekolah Dasar dan<span class="navbar-brand-mobile-break"></span>Sekolah Menengah Pertama</span>
                 </div>
             </a>
             <div class="collapse navbar-collapse" id="navbarNav"></div>
