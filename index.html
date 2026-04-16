@@ -233,6 +233,11 @@
         #submit-button:disabled {
             cursor: not-allowed;
         }
+        .submit-button-wrap {
+            display: flex;
+            justify-content: flex-end;
+            width: 100%;
+        }
         .stat-card .card-body {
             display: flex;
             justify-content: space-between;
@@ -264,18 +269,32 @@
         }
         @media (max-width: 991.98px) {
             .navbar .container {
-                align-items: flex-start;
+                align-items: center;
                 padding-left: 3rem;
                 padding-right: 3rem;
             }
             .navbar-brand {
-                display: block;
-                width: 100%;
+                display: flex;
+                align-items: center;
+                flex: 1 1 auto;
+                min-width: 0;
                 margin-right: 0;
                 font-size: 0.85rem;
                 line-height: 1.35;
                 white-space: normal;
                 text-align: left;
+            }
+            .navbar-toggler {
+                margin-left: 1rem;
+                flex: 0 0 auto;
+                align-self: center;
+            }
+            .submit-button-wrap {
+                display: block;
+            }
+            #submit-button {
+                width: 100%;
+                max-width: 100%;
             }
             .navbar-brand-mobile-break {
                 display: block;
@@ -776,7 +795,7 @@
                                     </select>
                                 </div>
                                 </div>
-                                <div class="d-flex justify-content-end mt-4">
+                                <div class="submit-button-wrap mt-4">
                                     <button type="submit" class="btn btn-success btn-lg px-5 py-3" id="submit-button">
                                         <i class="fas fa-save me-2"></i>Simpan Data
                                     </button>
@@ -813,7 +832,7 @@
         <div id="status" class="d-none">
             <header class="header-banner text-white p-5">
                 <div class="container">
-                    <h1 class="h4 fw-bold">Status Pengisian Pusat Data Perpustakaan (PUSTAKA)</h1>
+                    <h1 class="h4 fw-bold">Pusat Data Perpustakaan (PUSTAKA)<br>pada Satuan Pendidikan Jenjang Sekolah Dasar dan Sekolah Menengah Pertama</h1>
                 </div>
             </header>
             <main class="container my-5">
@@ -868,7 +887,7 @@
         <div id="statistik" class="d-none">
             <header class="header-banner text-white p-5">
                 <div class="container">
-                    <h1 class="h4 fw-bold">Statistik Pengisian Pusat Data Perpustakaan (PUSTAKA)</h1>
+                    <h1 class="h4 fw-bold">Pusat Data Perpustakaan (PUSTAKA)<br>pada Satuan Pendidikan Jenjang Sekolah Dasar dan Sekolah Menengah Pertama</h1>
                 </div>
             </header>
             <main class="container my-5">
