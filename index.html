@@ -64,11 +64,160 @@
             color: #ced4da;
             opacity: 1;
         }
-        .agreement-box {
-            border: 1px solid #f5c6cb;
-            background-color: #fff2f3;
-            border-radius: .25rem;
-            padding: 1rem;
+        .ketersediaan-panel {
+            background: linear-gradient(135deg, #edf8f1 0%, #f9fcfa 100%);
+            border: 1px solid #bfdcc9;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 12px 24px rgba(21, 150, 70, 0.08);
+            margin-bottom: 1.5rem;
+        }
+        .school-search-panel {
+            background: linear-gradient(135deg, #eef4ff 0%, #f9fbff 100%);
+            border: 1px solid #c8d9f8;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 14px 28px rgba(26, 115, 232, 0.12);
+            margin-bottom: 1.5rem;
+            position: relative;
+            overflow: visible;
+        }
+        .school-search-panel::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: radial-gradient(circle at top right, rgba(26, 115, 232, 0.12), transparent 42%);
+            pointer-events: none;
+        }
+        .school-search-panel-inner {
+            position: relative;
+            z-index: 1;
+        }
+        .school-search-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #123a78;
+            margin-bottom: 0.45rem;
+        }
+        .school-search-subtitle {
+            font-size: 0.95rem;
+            color: #4a6288;
+            margin-bottom: 1.1rem;
+            line-height: 1.5;
+        }
+        .school-search-input-wrap {
+            position: relative;
+        }
+        .school-search-input-wrap::before {
+            content: '\f002';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #1a73e8;
+            font-size: 0.95rem;
+            pointer-events: none;
+            z-index: 2;
+        }
+        #npsn {
+            padding-left: 2.75rem;
+            border: 1px solid #9bbcf5;
+            background-color: #fff;
+            box-shadow: 0 1px 0 rgba(26, 115, 232, 0.04);
+        }
+        #npsn:focus {
+            border-color: #1a73e8;
+            box-shadow: 0 0 0 0.25rem rgba(26, 115, 232, 0.14);
+        }
+        #school-suggestions {
+            margin-top: 0.55rem;
+            border: 1px solid #c8d9f8;
+            border-radius: 0.9rem;
+            overflow: hidden;
+            background: #fff;
+            box-shadow: 0 18px 34px rgba(14, 42, 87, 0.14);
+        }
+        #school-suggestions .list-group-item {
+            border: 0;
+            border-bottom: 1px solid #edf2fb;
+            padding: 0.85rem 1rem;
+        }
+        #school-suggestions .list-group-item:last-child {
+            border-bottom: 0;
+        }
+        #school-suggestions .list-group-item:hover,
+        #school-suggestions .list-group-item:focus {
+            background-color: #eef4ff;
+        }
+        #npsn-feedback {
+            margin-top: 0.8rem;
+            min-height: 1.2rem;
+            font-weight: 500;
+        }
+        .ketersediaan-panel-inner {
+            width: 100%;
+        }
+        .ketersediaan-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #0b5d2d;
+            margin-bottom: 0.5rem;
+        }
+        .ketersediaan-subtitle {
+            font-size: 0.95rem;
+            color: #4c6754;
+            margin-bottom: 1.25rem;
+            line-height: 1.5;
+        }
+        #ketersediaan_perpustakaan_group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: stretch;
+            justify-content: flex-start;
+            width: 100%;
+        }
+        .ketersediaan-option {
+            position: relative;
+            flex: 1;
+            min-width: 140px;
+            max-width: 220px;
+            padding-left: 0 !important;
+        }
+        .ketersediaan-option .form-check-input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .ketersediaan-option .form-check-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            min-height: 64px;
+            padding: 1rem 1.1rem;
+            border-radius: 0.9rem;
+            border: 2px solid #cfe7d7;
+            background: #fff;
+            color: #0d2a57;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+        }
+        .ketersediaan-option .form-check-label:hover {
+            transform: translateY(-1px);
+            border-color: #159646;
+            box-shadow: 0 8px 18px rgba(21, 150, 70, 0.12);
+        }
+        .ketersediaan-option .form-check-input:checked + .form-check-label {
+            border-color: #159646;
+            background: #159646;
+            color: #fff;
+            box-shadow: 0 12px 22px rgba(21, 150, 70, 0.22);
         }
         .dt-buttons .btn {
             background-color: #198754;
@@ -77,6 +226,12 @@
         }
         .dt-buttons .btn:hover {
             background-color: #157347;
+        }
+        #submit-button {
+            cursor: pointer;
+        }
+        #submit-button:disabled {
+            cursor: not-allowed;
         }
         .stat-card .card-body {
             display: flex;
@@ -128,6 +283,15 @@
             .header-banner h1 {
                 line-height: 1.35;
                 text-align: left;
+            }
+            .ketersediaan-title {
+                font-size: 1.2rem;
+            }
+            .school-search-title {
+                font-size: 1.2rem;
+            }
+            .ketersediaan-option .form-check-label {
+                font-size: 1.05rem;
             }
         }
         @media (min-width: 992px) {
@@ -316,7 +480,22 @@
                     <span>Bidang Pembinaan Sekolah Dasar dan<span class="navbar-brand-mobile-break"></span>Sekolah Menengah Pertama</span>
                 </div>
             </a>
-            <div class="collapse navbar-collapse" id="navbarNav"></div>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2 mt-3 mt-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" data-page="formulir" aria-current="page">Formulir</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="status">Status</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="statistik">Statistik</a>
+                    </li>
+                </ul>
+            </div>
         </div>
     </nav>
     
@@ -338,11 +517,16 @@
                             <!-- ── STEP 1: Data Sekolah ── -->
                             <div class="step-panel" id="panel-step-1">
                                 <h5 class="mb-3 border-bottom pb-2">1. Data Sekolah</h5>
-                                <div class="mb-3 position-relative">
-                                    <label for="npsn" class="form-label fw-semibold">Cari NPSN / Nama Sekolah</label>
-                                    <input type="text" class="form-control" id="npsn" name="npsn" required autocomplete="off">
-                                    <div id="school-suggestions" class="list-group position-absolute w-100 shadow-sm d-none overflow-auto" style="z-index: 10; max-height: 320px;"></div>
-                                    <div id="npsn-feedback" class="form-text"></div>
+                                <div class="school-search-panel">
+                                    <div class="school-search-panel-inner">
+                                        <label for="npsn" class="form-label d-block school-search-title">Cari NPSN / Nama Sekolah</label>
+                                        <div class="school-search-subtitle">Mulai ketik NPSN atau nama sekolah, lalu pilih hasil yang muncul untuk mengisi data sekolah secara otomatis.</div>
+                                        <div class="school-search-input-wrap">
+                                            <input type="text" class="form-control" id="npsn" name="npsn" required autocomplete="off" placeholder="Contoh : 12345678 atau SDN 1 Galuh">
+                                            <div id="school-suggestions" class="list-group position-absolute top-100 start-0 w-100 d-none overflow-auto" style="z-index: 20; max-height: 320px;"></div>
+                                        </div>
+                                        <div id="npsn-feedback" class="form-text"></div>
+                                    </div>
                                 </div>
                                 <div class="mb-3">
                                     <label for="npsnTerpilih" class="form-label fw-semibold">NPSN</label>
@@ -352,21 +536,25 @@
                                     <label for="namaSekolah" class="form-label fw-semibold">Nama Sekolah</label>
                                     <input type="text" class="form-control" id="namaSekolah" name="namaSekolah" required disabled>
                                 </div>
+                                <div class="mb-3">
+                                    <label for="bentukPendidikan" class="form-label fw-semibold">Bentuk Pendidikan</label>
+                                    <input type="text" class="form-control" id="bentukPendidikan" name="bentukPendidikan" disabled>
+                                </div>
                                 <div class="mb-4">
                                     <label for="kecamatan" class="form-label fw-semibold">Kecamatan</label>
                                     <input type="text" class="form-control" id="kecamatan" name="kecamatan" required disabled>
                                 </div>
                                 <div class="mb-4">
                                     <label for="alamat" class="form-label fw-semibold">Alamat</label>
-                                    <textarea class="form-control" id="alamat" name="alamat" rows="3"></textarea>
+                                    <textarea class="form-control" id="alamat" name="alamat" rows="3" disabled required></textarea>
                                 </div>
                                 <div class="mb-3">
                                     <label for="jumlah_guru_dan_tenaga_kependidikan" class="form-label fw-semibold">Jumlah Guru dan Tenaga Kependidikan</label>
-                                    <input type="text" class="form-control" id="jumlah_guru_dan_tenaga_kependidikan" name="jumlah_guru_dan_tenaga_kependidikan">
+                                    <input type="text" class="form-control" id="jumlah_guru_dan_tenaga_kependidikan" name="jumlah_guru_dan_tenaga_kependidikan" disabled required>
                                 </div>
                                 <div class="mb-3">
                                     <label for="jumlah_siswa" class="form-label fw-semibold">Jumlah Siswa</label>
-                                    <input type="text" class="form-control" id="jumlah_siswa" name="jumlah_siswa">
+                                    <input type="text" class="form-control" id="jumlah_siswa" name="jumlah_siswa" disabled required>
                                 </div>
                             </div>
 
@@ -375,10 +563,27 @@
                                 <div class="mb-3 border-bottom pb-2">
                                     <h5 class="mb-0">2. Data Perpustakaan</h5>
                                 </div>
+                                <div class="ketersediaan-panel">
+                                    <div class="ketersediaan-panel-inner">
+                                    <label class="form-label d-block ketersediaan-title">Ketersediaan Perpustakaan</label>
+                                    <div class="ketersediaan-subtitle">Tentukan terlebih dahulu apakah satuan pendidikan memiliki perpustakaan sebelum mengisi data lanjutan.</div>
+                                    <div id="ketersediaan_perpustakaan_group">
+                                        <div class="form-check ketersediaan-option">
+                                            <input class="form-check-input" type="radio" name="ketersediaan_perpustakaan" id="ketersediaan_perpustakaan_ada" value="Ada" disabled required>
+                                            <label class="form-check-label" for="ketersediaan_perpustakaan_ada">Ada</label>
+                                        </div>
+                                        <div class="form-check ketersediaan-option">
+                                            <input class="form-check-input" type="radio" name="ketersediaan_perpustakaan" id="ketersediaan_perpustakaan_tidak" value="Tidak" disabled required>
+                                            <label class="form-check-label" for="ketersediaan_perpustakaan_tidak">Tidak</label>
+                                        </div>
+                                    </div>
+                                    </div>
+                                </div>
+                                <div id="perpustakaan-dependent-sections" class="d-none">
                                 <div id="perpustakaan-fields-container" class="perpustakaan-grid">
                                     <div class="mb-3">
                                         <label for="jenis_perpustakaan" class="form-label fw-semibold">Jenis Perpustakaan</label>
-                                        <select class="form-select" id="jenis_perpustakaan" name="jenis_perpustakaan">
+                                            <select class="form-select" id="jenis_perpustakaan" name="jenis_perpustakaan" required>
                                             <option value=""></option>
                                             <option value="PERPUSTAKAAN SEKOLAH">PERPUSTAKAAN SEKOLAH</option>
                                             <option value="PERPUSTAKAAN UMUM (Kec/Desa/Kel/TBM)">PERPUSTAKAAN UMUM (Kec/Desa/Kel/TBM)</option>
@@ -387,7 +592,7 @@
                                     </div>
                                     <div class="mb-3">
                                         <label for="sub_jenis_perpustakaan" class="form-label fw-semibold">Sub Jenis Perpustakaan</label>
-                                        <select class="form-select" id="sub_jenis_perpustakaan" name="sub_jenis_perpustakaan">
+                                            <select class="form-select" id="sub_jenis_perpustakaan" name="sub_jenis_perpustakaan" required>
                                             <option value=""></option>
                                             <option value="PERPUSTAKAAN SD (NEGERI MAUPUN SWASTA)">PERPUSTAKAAN SD (NEGERI MAUPUN SWASTA)</option>
                                             <option value="PERPUSTAKAAN SMP (NEGERI MAUPUN SWASTA)">PERPUSTAKAAN SMP (NEGERI MAUPUN SWASTA)</option>
@@ -397,143 +602,145 @@
                                     </div>
                                     <div class="mb-3">
                                         <label for="jumlah_karyawan" class="form-label fw-semibold">Jumlah Karyawan</label>
-                                        <input type="text" class="form-control" id="jumlah_karyawan" name="jumlah_karyawan">
+                                        <input type="text" class="form-control" id="jumlah_karyawan" name="jumlah_karyawan" required>
                                     </div>
                                     <div class="mb-3">
                                         <label for="nomor_pokok_perpustakaan_npp" class="form-label fw-semibold">Nomor Pokok Perpustakaan (NPP)</label>
-                                        <input type="text" class="form-control" id="nomor_pokok_perpustakaan_npp" name="nomor_pokok_perpustakaan_npp">
+                                        <input type="text" class="form-control" id="nomor_pokok_perpustakaan_npp" name="nomor_pokok_perpustakaan_npp" required>
                                     </div>
                                     <div class="mb-3">
                                         <label for="nama_perpustakaan" class="form-label fw-semibold">Nama Perpustakaan</label>
-                                        <input type="text" class="form-control" id="nama_perpustakaan" name="nama_perpustakaan">
+                                        <input type="text" class="form-control" id="nama_perpustakaan" name="nama_perpustakaan" required>
                                     </div>
                                     <div class="mb-3">
                                         <label for="jumlah_judul_koleksi_tercetak" class="form-label fw-semibold">Jumlah Judul Koleksi Tercetak</label>
-                                        <input type="text" class="form-control" id="jumlah_judul_koleksi_tercetak" name="jumlah_judul_koleksi_tercetak">
+                                        <input type="text" class="form-control" id="jumlah_judul_koleksi_tercetak" name="jumlah_judul_koleksi_tercetak" required>
                                     </div>
                                     <div class="mb-3">
                                         <label for="jumlah_eksemplar_koleksi_tercetak" class="form-label fw-semibold">Jumlah Eksemplar Koleksi Tercetak</label>
-                                        <input type="text" class="form-control" id="jumlah_eksemplar_koleksi_tercetak" name="jumlah_eksemplar_koleksi_tercetak">
+                                        <input type="text" class="form-control" id="jumlah_eksemplar_koleksi_tercetak" name="jumlah_eksemplar_koleksi_tercetak" required>
                                     </div>
                                     <div class="mb-3">
                                         <label for="jumlah_judul_koleksi_digital" class="form-label fw-semibold">Jumlah Judul Koleksi Digital</label>
-                                        <input type="text" class="form-control" id="jumlah_judul_koleksi_digital" name="jumlah_judul_koleksi_digital">
+                                        <input type="text" class="form-control" id="jumlah_judul_koleksi_digital" name="jumlah_judul_koleksi_digital" required>
                                     </div>
                                     <div class="mb-3">
                                         <label for="jumlah_eksemplar_koleksi_digital" class="form-label fw-semibold">Jumlah Eksemplar Koleksi Digital</label>
-                                        <input type="text" class="form-control" id="jumlah_eksemplar_koleksi_digital" name="jumlah_eksemplar_koleksi_digital">
+                                        <input type="text" class="form-control" id="jumlah_eksemplar_koleksi_digital" name="jumlah_eksemplar_koleksi_digital" required>
                                     </div>
                                     <div class="mb-3">
                                         <label for="penambahan_jumlah_judul_koleksi_tercetak_dalam_1_tahun_terakhir" class="form-label fw-semibold">Penambahan Jumlah Judul Koleksi Tercetak dalam 1 Tahun Terakhir</label>
-                                        <input type="text" class="form-control" id="penambahan_jumlah_judul_koleksi_tercetak_dalam_1_tahun_terakhir" name="penambahan_jumlah_judul_koleksi_tercetak_dalam_1_tahun_terakhir">
+                                        <input type="text" class="form-control" id="penambahan_jumlah_judul_koleksi_tercetak_dalam_1_tahun_terakhir" name="penambahan_jumlah_judul_koleksi_tercetak_dalam_1_tahun_terakhir" required>
                                     </div>
                                     <div class="mb-3">
                                         <label for="penambahan_jumlah_eksemplar_koleksi_tercetak_dalam_1_tahun_terakhir" class="form-label fw-semibold">Penambahan Jumlah Eksemplar Koleksi Tercetak dalam 1 Tahun Terakhir</label>
-                                        <input type="text" class="form-control" id="penambahan_jumlah_eksemplar_koleksi_tercetak_dalam_1_tahun_terakhir" name="penambahan_jumlah_eksemplar_koleksi_tercetak_dalam_1_tahun_terakhir">
+                                        <input type="text" class="form-control" id="penambahan_jumlah_eksemplar_koleksi_tercetak_dalam_1_tahun_terakhir" name="penambahan_jumlah_eksemplar_koleksi_tercetak_dalam_1_tahun_terakhir" required>
                                     </div>
                                     <div class="mb-3">
                                         <label for="penambahan_jumlah_judul_koleksi_digital_dalam_1_tahun_terakhir" class="form-label fw-semibold">Penambahan Jumlah Judul Koleksi Digital dalam 1 Tahun Terakhir</label>
-                                        <input type="text" class="form-control" id="penambahan_jumlah_judul_koleksi_digital_dalam_1_tahun_terakhir" name="penambahan_jumlah_judul_koleksi_digital_dalam_1_tahun_terakhir">
+                                        <input type="text" class="form-control" id="penambahan_jumlah_judul_koleksi_digital_dalam_1_tahun_terakhir" name="penambahan_jumlah_judul_koleksi_digital_dalam_1_tahun_terakhir" required>
                                     </div>
                                     <div class="mb-3">
                                         <label for="penambahan_jumlah_eksemplar_koleksi_digital_dalam_1_tahun_terakhir" class="form-label fw-semibold">Penambahan Jumlah Eksemplar Koleksi Digital dalam 1 Tahun Terakhir</label>
-                                        <input type="text" class="form-control" id="penambahan_jumlah_eksemplar_koleksi_digital_dalam_1_tahun_terakhir" name="penambahan_jumlah_eksemplar_koleksi_digital_dalam_1_tahun_terakhir">
+                                        <input type="text" class="form-control" id="penambahan_jumlah_eksemplar_koleksi_digital_dalam_1_tahun_terakhir" name="penambahan_jumlah_eksemplar_koleksi_digital_dalam_1_tahun_terakhir" required>
                                     </div>
                                     <div class="mb-3">
                                         <label for="jumlah_anggaran_pengembangan_koleksi_tercetak_dan_digital_dalam_1_tahun_terakhir_yang_berasal_dari_dana_bos" class="form-label fw-semibold">Jumlah Anggaran Pengembangan Koleksi Tercetak dan Digital Dalam 1 Tahun Terakhir yang Berasal dari Dana BOS</label>
-                                        <input type="text" class="form-control" id="jumlah_anggaran_pengembangan_koleksi_tercetak_dan_digital_dalam_1_tahun_terakhir_yang_berasal_dari_dana_bos" name="jumlah_anggaran_pengembangan_koleksi_tercetak_dan_digital_dalam_1_tahun_terakhir_yang_berasal_dari_dana_bos">
+                                        <input type="text" class="form-control" id="jumlah_anggaran_pengembangan_koleksi_tercetak_dan_digital_dalam_1_tahun_terakhir_yang_berasal_dari_dana_bos" name="jumlah_anggaran_pengembangan_koleksi_tercetak_dan_digital_dalam_1_tahun_terakhir_yang_berasal_dari_dana_bos" required>
                                     </div>
                                     <div class="mb-3">
                                         <label for="jumlah_anggaran_pengembangan_koleksi_tercetak_dan_digital_dalam_1_tahun_terakhir_yang_berasal_dari_dana_non_bos" class="form-label fw-semibold">Jumlah Anggaran Pengembangan Koleksi Tercetak dan Digital dalam 1 Tahun Terakhir yang Berasal dari Dana Non BOS</label>
-                                        <input type="text" class="form-control" id="jumlah_anggaran_pengembangan_koleksi_tercetak_dan_digital_dalam_1_tahun_terakhir_yang_berasal_dari_dana_non_bos" name="jumlah_anggaran_pengembangan_koleksi_tercetak_dan_digital_dalam_1_tahun_terakhir_yang_berasal_dari_dana_non_bos">
+                                        <input type="text" class="form-control" id="jumlah_anggaran_pengembangan_koleksi_tercetak_dan_digital_dalam_1_tahun_terakhir_yang_berasal_dari_dana_non_bos" name="jumlah_anggaran_pengembangan_koleksi_tercetak_dan_digital_dalam_1_tahun_terakhir_yang_berasal_dari_dana_non_bos" required>
                                     </div>
                                     <div class="mb-3">
                                         <label for="jumlah_anggaran_pengembangan_koleksi_tercetak_dan_digital_dalam_1_tahun_terakhir" class="form-label fw-semibold">Jumlah Anggaran Pengembangan Koleksi Tercetak dan Digital dalam 1 Tahun Terakhir</label>
-                                        <input type="text" class="form-control" id="jumlah_anggaran_pengembangan_koleksi_tercetak_dan_digital_dalam_1_tahun_terakhir" name="jumlah_anggaran_pengembangan_koleksi_tercetak_dan_digital_dalam_1_tahun_terakhir">
+                                        <input type="text" class="form-control" id="jumlah_anggaran_pengembangan_koleksi_tercetak_dan_digital_dalam_1_tahun_terakhir" name="jumlah_anggaran_pengembangan_koleksi_tercetak_dan_digital_dalam_1_tahun_terakhir" required>
                                     </div>
                                     <div class="mb-3">
                                         <label for="jumlah_tenaga_perpustakaan_memiliki_kualifikasi_pendidikan_ilmu_perpustakaan_orang" class="form-label fw-semibold">Jumlah Tenaga Perpustakaan Memiliki Kualifikasi Pendidikan Ilmu Perpustakaan (Orang)</label>
-                                        <input type="text" class="form-control" id="jumlah_tenaga_perpustakaan_memiliki_kualifikasi_pendidikan_ilmu_perpustakaan_orang" name="jumlah_tenaga_perpustakaan_memiliki_kualifikasi_pendidikan_ilmu_perpustakaan_orang">
+                                        <input type="text" class="form-control" id="jumlah_tenaga_perpustakaan_memiliki_kualifikasi_pendidikan_ilmu_perpustakaan_orang" name="jumlah_tenaga_perpustakaan_memiliki_kualifikasi_pendidikan_ilmu_perpustakaan_orang" required>
                                     </div>
                                     <div class="mb-3">
                                         <label for="jumlah_tenaga_perpustakaan_tidak_memiliki_kualifikasi_pendidikan_ilmu_perpustakaan_orang" class="form-label fw-semibold">Jumlah Tenaga Perpustakaan Tidak Memiliki Kualifikasi Pendidikan Ilmu Perpustakaan (Orang)</label>
-                                        <input type="text" class="form-control" id="jumlah_tenaga_perpustakaan_tidak_memiliki_kualifikasi_pendidikan_ilmu_perpustakaan_orang" name="jumlah_tenaga_perpustakaan_tidak_memiliki_kualifikasi_pendidikan_ilmu_perpustakaan_orang">
+                                        <input type="text" class="form-control" id="jumlah_tenaga_perpustakaan_tidak_memiliki_kualifikasi_pendidikan_ilmu_perpustakaan_orang" name="jumlah_tenaga_perpustakaan_tidak_memiliki_kualifikasi_pendidikan_ilmu_perpustakaan_orang" required>
                                     </div>
                                     <div class="mb-3">
                                         <label for="jumlah_tenaga_perpustakaan_yang_mengikuti_kegiatan_pengembangan_keprofesian_berkelanjutan_pkb_di_bidang_perpustakaan_dalam_1_tahun_terakhir_orang" class="form-label fw-semibold">Jumlah Tenaga Perpustakaan yang Mengikuti Kegiatan Pengembangan Keprofesian Berkelanjutan (PKB) di Bidang Perpustakaan dalam 1 Tahun Terakhir (Orang)</label>
-                                        <input type="text" class="form-control" id="jumlah_tenaga_perpustakaan_yang_mengikuti_kegiatan_pengembangan_keprofesian_berkelanjutan_pkb_di_bidang_perpustakaan_dalam_1_tahun_terakhir_orang" name="jumlah_tenaga_perpustakaan_yang_mengikuti_kegiatan_pengembangan_keprofesian_berkelanjutan_pkb_di_bidang_perpustakaan_dalam_1_tahun_terakhir_orang">
+                                        <input type="text" class="form-control" id="jumlah_tenaga_perpustakaan_yang_mengikuti_kegiatan_pengembangan_keprofesian_berkelanjutan_pkb_di_bidang_perpustakaan_dalam_1_tahun_terakhir_orang" name="jumlah_tenaga_perpustakaan_yang_mengikuti_kegiatan_pengembangan_keprofesian_berkelanjutan_pkb_di_bidang_perpustakaan_dalam_1_tahun_terakhir_orang" required>
                                     </div>
                                     <div class="mb-3">
                                         <label for="jumlah_anggaran_pengembangan_keprofesian_diklat_tenaga_perpustakaan_dalam_1_tahun_terakhir" class="form-label fw-semibold">Jumlah Anggaran Pengembangan Keprofesian (Diklat) Tenaga Perpustakaan dalam 1 Tahun Terakhir</label>
-                                        <input type="text" class="form-control" id="jumlah_anggaran_pengembangan_keprofesian_diklat_tenaga_perpustakaan_dalam_1_tahun_terakhir" name="jumlah_anggaran_pengembangan_keprofesian_diklat_tenaga_perpustakaan_dalam_1_tahun_terakhir">
+                                        <input type="text" class="form-control" id="jumlah_anggaran_pengembangan_keprofesian_diklat_tenaga_perpustakaan_dalam_1_tahun_terakhir" name="jumlah_anggaran_pengembangan_keprofesian_diklat_tenaga_perpustakaan_dalam_1_tahun_terakhir" required>
                                     </div>
                                     <div class="mb-3">
                                         <label for="jumlah_peserta_kegiatan_penguatan_budaya_baca_dan_peningkatan_kecakapan_literasi_dalam_1_tahun_terakhir_orang" class="form-label fw-semibold">Jumlah Peserta Kegiatan Penguatan Budaya Baca dan Peningkatan Kecakapan Literasi dalam 1 Tahun Terakhir (Orang)</label>
-                                        <input type="text" class="form-control" id="jumlah_peserta_kegiatan_penguatan_budaya_baca_dan_peningkatan_kecakapan_literasi_dalam_1_tahun_terakhir_orang" name="jumlah_peserta_kegiatan_penguatan_budaya_baca_dan_peningkatan_kecakapan_literasi_dalam_1_tahun_terakhir_orang">
+                                        <input type="text" class="form-control" id="jumlah_peserta_kegiatan_penguatan_budaya_baca_dan_peningkatan_kecakapan_literasi_dalam_1_tahun_terakhir_orang" name="jumlah_peserta_kegiatan_penguatan_budaya_baca_dan_peningkatan_kecakapan_literasi_dalam_1_tahun_terakhir_orang" required>
                                     </div>
                                     <div class="mb-3">
                                         <label for="jumlah_pemustaka_dari_satuan_pendidikan_atau_masyarakat_yang_memanfaatkan_perpustakaan_secara_luring_dan_atau_daring_dalam_1_tahun_terakhir_orang" class="form-label fw-semibold">Jumlah Pemustaka dari Satuan Pendidikan atau Masyarakat yang Memanfaatkan Perpustakaan Secara Luring dan/atau Daring dalam 1 Tahun Terakhir (Orang)</label>
-                                        <input type="text" class="form-control" id="jumlah_pemustaka_dari_satuan_pendidikan_atau_masyarakat_yang_memanfaatkan_perpustakaan_secara_luring_dan_atau_daring_dalam_1_tahun_terakhir_orang" name="jumlah_pemustaka_dari_satuan_pendidikan_atau_masyarakat_yang_memanfaatkan_perpustakaan_secara_luring_dan_atau_daring_dalam_1_tahun_terakhir_orang">
+                                        <input type="text" class="form-control" id="jumlah_pemustaka_dari_satuan_pendidikan_atau_masyarakat_yang_memanfaatkan_perpustakaan_secara_luring_dan_atau_daring_dalam_1_tahun_terakhir_orang" name="jumlah_pemustaka_dari_satuan_pendidikan_atau_masyarakat_yang_memanfaatkan_perpustakaan_secara_luring_dan_atau_daring_dalam_1_tahun_terakhir_orang" required>
                                     </div>
                                     <div class="mb-3">
                                         <label for="jumlah_pemustaka_yang_menggunakan_fasilitas_sarana_tik_di_perpustakaan_dalam_1_tahun_terakhir_orang" class="form-label fw-semibold">Jumlah Pemustaka yang Menggunakan Fasilitas Sarana TIK di Perpustakaan dalam 1 Tahun Terakhir (Orang)</label>
-                                        <input type="text" class="form-control" id="jumlah_pemustaka_yang_menggunakan_fasilitas_sarana_tik_di_perpustakaan_dalam_1_tahun_terakhir_orang" name="jumlah_pemustaka_yang_menggunakan_fasilitas_sarana_tik_di_perpustakaan_dalam_1_tahun_terakhir_orang">
+                                        <input type="text" class="form-control" id="jumlah_pemustaka_yang_menggunakan_fasilitas_sarana_tik_di_perpustakaan_dalam_1_tahun_terakhir_orang" name="jumlah_pemustaka_yang_menggunakan_fasilitas_sarana_tik_di_perpustakaan_dalam_1_tahun_terakhir_orang" required>
                                     </div>
                                     <div class="mb-3">
                                         <label for="jumlah_judul_koleksi_tercetak_yang_dimanfaatkan_dalam_1_tahun_terakhir" class="form-label fw-semibold">Jumlah Judul Koleksi Tercetak Yang Dimanfaatkan Dalam 1 Tahun Terakhir</label>
-                                        <input type="text" class="form-control" id="jumlah_judul_koleksi_tercetak_yang_dimanfaatkan_dalam_1_tahun_terakhir" name="jumlah_judul_koleksi_tercetak_yang_dimanfaatkan_dalam_1_tahun_terakhir">
+                                        <input type="text" class="form-control" id="jumlah_judul_koleksi_tercetak_yang_dimanfaatkan_dalam_1_tahun_terakhir" name="jumlah_judul_koleksi_tercetak_yang_dimanfaatkan_dalam_1_tahun_terakhir" required>
                                     </div>
                                     <div class="mb-3">
                                         <label for="jumlah_eksemplar_koleksi_tercetak_yang_dimanfaatkan_dalam_1_tahun_terakhir" class="form-label fw-semibold">Jumlah Eksemplar Koleksi Tercetak yang Dimanfaatkan dalam 1 Tahun Terakhir</label>
-                                        <input type="text" class="form-control" id="jumlah_eksemplar_koleksi_tercetak_yang_dimanfaatkan_dalam_1_tahun_terakhir" name="jumlah_eksemplar_koleksi_tercetak_yang_dimanfaatkan_dalam_1_tahun_terakhir">
+                                        <input type="text" class="form-control" id="jumlah_eksemplar_koleksi_tercetak_yang_dimanfaatkan_dalam_1_tahun_terakhir" name="jumlah_eksemplar_koleksi_tercetak_yang_dimanfaatkan_dalam_1_tahun_terakhir" required>
                                     </div>
                                     <div class="mb-3">
                                         <label for="jumlah_judul_koleksi_digital_yang_dimanfaatkan_dalam_1_tahun_terakhir" class="form-label fw-semibold">Jumlah Judul Koleksi Digital yang Dimanfaatkan dalam 1 Tahun Terakhir</label>
-                                        <input type="text" class="form-control" id="jumlah_judul_koleksi_digital_yang_dimanfaatkan_dalam_1_tahun_terakhir" name="jumlah_judul_koleksi_digital_yang_dimanfaatkan_dalam_1_tahun_terakhir">
+                                        <input type="text" class="form-control" id="jumlah_judul_koleksi_digital_yang_dimanfaatkan_dalam_1_tahun_terakhir" name="jumlah_judul_koleksi_digital_yang_dimanfaatkan_dalam_1_tahun_terakhir" required>
                                     </div>
                                     <div class="mb-3">
                                         <label for="jumlah_eksemplar_koleksi_digital_yang_dimanfaatkan_dalam_1_tahun_terakhir" class="form-label fw-semibold">Jumlah Eksemplar Koleksi Digital yang Dimanfaatkan dalam 1 Tahun Terakhir</label>
-                                        <input type="text" class="form-control" id="jumlah_eksemplar_koleksi_digital_yang_dimanfaatkan_dalam_1_tahun_terakhir" name="jumlah_eksemplar_koleksi_digital_yang_dimanfaatkan_dalam_1_tahun_terakhir">
+                                        <input type="text" class="form-control" id="jumlah_eksemplar_koleksi_digital_yang_dimanfaatkan_dalam_1_tahun_terakhir" name="jumlah_eksemplar_koleksi_digital_yang_dimanfaatkan_dalam_1_tahun_terakhir" required>
                                     </div>
                                     <div class="mb-3">
                                         <label for="jumlah_kegiatan_penguatan_budaya_baca_dan_peningkatan_kecakapan_literasi_dalam_1_tahun_terakhir" class="form-label fw-semibold">Jumlah Kegiatan Penguatan Budaya Baca dan Peningkatan Kecakapan Literasi dalam 1 Tahun Terakhir</label>
-                                        <input type="text" class="form-control" id="jumlah_kegiatan_penguatan_budaya_baca_dan_peningkatan_kecakapan_literasi_dalam_1_tahun_terakhir" name="jumlah_kegiatan_penguatan_budaya_baca_dan_peningkatan_kecakapan_literasi_dalam_1_tahun_terakhir">
+                                        <input type="text" class="form-control" id="jumlah_kegiatan_penguatan_budaya_baca_dan_peningkatan_kecakapan_literasi_dalam_1_tahun_terakhir" name="jumlah_kegiatan_penguatan_budaya_baca_dan_peningkatan_kecakapan_literasi_dalam_1_tahun_terakhir" required>
                                     </div>
                                     <div class="mb-3">
                                         <label for="jumlah_kolaborasi_kerja_sama_perpustakaan_dengan_pihak_eksternal_dalam_rangka_peningkatan_pelayanan_dan_pengembangan_perpustakaan_dalam_1_tahun_terakhir_kegiatan_kerja_sama" class="form-label fw-semibold">Jumlah Kolaborasi/Kerja Sama Perpustakaan dengan Pihak Eksternal dalam Rangka Peningkatan Pelayanan dan Pengembangan Perpustakaan dalam 1 Tahun Terakhir (Kegiatan Kerja Sama)</label>
-                                        <input type="text" class="form-control" id="jumlah_kolaborasi_kerja_sama_perpustakaan_dengan_pihak_eksternal_dalam_rangka_peningkatan_pelayanan_dan_pengembangan_perpustakaan_dalam_1_tahun_terakhir_kegiatan_kerja_sama" name="jumlah_kolaborasi_kerja_sama_perpustakaan_dengan_pihak_eksternal_dalam_rangka_peningkatan_pelayanan_dan_pengembangan_perpustakaan_dalam_1_tahun_terakhir_kegiatan_kerja_sama">
+                                        <input type="text" class="form-control" id="jumlah_kolaborasi_kerja_sama_perpustakaan_dengan_pihak_eksternal_dalam_rangka_peningkatan_pelayanan_dan_pengembangan_perpustakaan_dalam_1_tahun_terakhir_kegiatan_kerja_sama" name="jumlah_kolaborasi_kerja_sama_perpustakaan_dengan_pihak_eksternal_dalam_rangka_peningkatan_pelayanan_dan_pengembangan_perpustakaan_dalam_1_tahun_terakhir_kegiatan_kerja_sama" required>
                                     </div>
                                     <div class="mb-3">
                                         <label for="jumlah_variasi_layanan_yang_tersedia_fisik_dan_digital" class="form-label fw-semibold">Jumlah Variasi Layanan yang Tersedia (Fisik Dan Digital)</label>
-                                        <input type="text" class="form-control" id="jumlah_variasi_layanan_yang_tersedia_fisik_dan_digital" name="jumlah_variasi_layanan_yang_tersedia_fisik_dan_digital">
+                                        <input type="text" class="form-control" id="jumlah_variasi_layanan_yang_tersedia_fisik_dan_digital" name="jumlah_variasi_layanan_yang_tersedia_fisik_dan_digital" required>
                                     </div>
                                     <div class="mb-3">
                                         <label for="jumlah_kebijakan_dan_prosedur_pelayanan_perpustakaan_dokumen" class="form-label fw-semibold">Jumlah Kebijakan dan Prosedur Pelayanan Perpustakaan (Dokumen)</label>
-                                        <input type="text" class="form-control" id="jumlah_kebijakan_dan_prosedur_pelayanan_perpustakaan_dokumen" name="jumlah_kebijakan_dan_prosedur_pelayanan_perpustakaan_dokumen">
+                                        <input type="text" class="form-control" id="jumlah_kebijakan_dan_prosedur_pelayanan_perpustakaan_dokumen" name="jumlah_kebijakan_dan_prosedur_pelayanan_perpustakaan_dokumen" required>
                                     </div>
                                     <div class="mb-3">
                                         <label for="jumlah_peraturan_daerah_kebijakan_tentang_perpustakaan" class="form-label fw-semibold">Jumlah Peraturan Daerah (Kebijakan) Tentang Perpustakaan</label>
-                                        <input type="text" class="form-control" id="jumlah_peraturan_daerah_kebijakan_tentang_perpustakaan" name="jumlah_peraturan_daerah_kebijakan_tentang_perpustakaan">
+                                        <input type="text" class="form-control" id="jumlah_peraturan_daerah_kebijakan_tentang_perpustakaan" name="jumlah_peraturan_daerah_kebijakan_tentang_perpustakaan" required>
                                     </div>
                                     <div class="mb-3">
                                         <label for="jumlah_anggaran_untuk_peningkatan_pelayanan_dan_pengelolaan_perpustakaan_selama_1_tahun_terakhir" class="form-label fw-semibold">Jumlah Anggaran untuk Peningkatan Pelayanan dan Pengelolaan Perpustakaan Selama 1 Tahun Terakhir</label>
-                                        <input type="text" class="form-control" id="jumlah_anggaran_untuk_peningkatan_pelayanan_dan_pengelolaan_perpustakaan_selama_1_tahun_terakhir" name="jumlah_anggaran_untuk_peningkatan_pelayanan_dan_pengelolaan_perpustakaan_selama_1_tahun_terakhir">
+                                        <input type="text" class="form-control" id="jumlah_anggaran_untuk_peningkatan_pelayanan_dan_pengelolaan_perpustakaan_selama_1_tahun_terakhir" name="jumlah_anggaran_untuk_peningkatan_pelayanan_dan_pengelolaan_perpustakaan_selama_1_tahun_terakhir" required>
                                     </div>
                                     <div class="mb-3">
                                         <label for="nama_lengkap_pengisi_kuesioner" class="form-label fw-semibold">Nama Lengkap Pengisi Kuesioner</label>
-                                        <input type="text" class="form-control" id="nama_lengkap_pengisi_kuesioner" name="nama_lengkap_pengisi_kuesioner">
+                                        <input type="text" class="form-control" id="nama_lengkap_pengisi_kuesioner" name="nama_lengkap_pengisi_kuesioner" required>
                                     </div>
                                     <div class="mb-3">
                                         <label for="kontak_pengisi_kuesioner_whatsapp_aktif" class="form-label fw-semibold">Kontak Pengisi Kuesioner (Whatsapp Aktif)</label>
-                                        <input type="text" class="form-control" id="kontak_pengisi_kuesioner_whatsapp_aktif" name="kontak_pengisi_kuesioner_whatsapp_aktif">
+                                        <input type="text" class="form-control" id="kontak_pengisi_kuesioner_whatsapp_aktif" name="kontak_pengisi_kuesioner_whatsapp_aktif" required>
                                     </div>
                                 </div>
+                                </div>
+                                <div id="kondisi-perpustakaan-section" class="d-none">
                                 <div class="mb-3 border-bottom pb-2 mt-4">
                                     <h5 class="mb-0">3. Kondisi Perpustakaan</h5>
                                 </div>
                                 <div class="mb-3">
                                     <label for="kondisi_ruang_perpustakaan" class="form-label fw-semibold">Kondisi Ruang Perpustakaan</label>
-                                    <select class="form-select" id="kondisi_ruang_perpustakaan" name="kondisi_ruang_perpustakaan">
+                                        <select class="form-select" id="kondisi_ruang_perpustakaan" name="kondisi_ruang_perpustakaan" required>
                                         <option value=""></option>
                                         <option value="Ruang Perpus Baik">Ruang Perpus Baik</option>
                                         <option value="Ruang Perpus Rusak Ringan">Ruang Perpus Rusak Ringan</option>
@@ -543,8 +750,8 @@
                                     </select>
                                 </div>
                                 <div class="mb-3">
-                                    <label for="jenis_banguan" class="form-label fw-semibold">Jenis Bangunan yang digunakan saat ini?</label>
-                                    <select class="form-select" id="jenis_banguan" name="jenis_banguan">
+                                    <label for="jenis_bangunan" class="form-label fw-semibold">Jenis Bangunan yang digunakan saat ini?</label>
+                                        <select class="form-select" id="jenis_bangunan" name="jenis_bangunan" required>
                                         <option value=""></option>
                                         <option value="Gedung Permanen (khusus untuk perpustakaan)">Gedung Permanen (khusus untuk perpustakaan)</option>
                                         <option value="Ruang Kelas yang dialihfungsikan">Ruang Kelas yang dialihfungsikan</option>
@@ -553,13 +760,13 @@
                                         <option value="__lainnya__">Lainnya</option>
                                     </select>
                                 </div>
-                                <div class="mb-3 d-none" id="jenis_banguan_lainnya_wrapper">
-                                    <label for="jenis_banguan_lainnya" class="form-label fw-semibold">Lainnya</label>
-                                    <input type="text" class="form-control" id="jenis_banguan_lainnya" name="jenis_banguan_lainnya">
+                                <div class="mb-3 d-none" id="jenis_bangunan_lainnya_wrapper">
+                                    <label for="jenis_bangunan_lainnya" class="form-label fw-semibold">Lainnya</label>
+                                        <input type="text" class="form-control" id="jenis_bangunan_lainnya" name="jenis_bangunan_lainnya">
                                 </div>
                                 <div class="mb-3">
                                     <label for="status_penggunaan_ruang_perpustakaan" class="form-label fw-semibold">Bagaimana status penggunaan ruang perpustakaan saat ini?</label>
-                                    <select class="form-select" id="status_penggunaan_ruang_perpustakaan" name="status_penggunaan_ruang_perpustakaan">
+                                        <select class="form-select" id="status_penggunaan_ruang_perpustakaan" name="status_penggunaan_ruang_perpustakaan" required>
                                         <option value=""></option>
                                         <option value="Aktif Digunakan">Aktif Digunakan</option>
                                         <option value="Aktif dengan Fungsi Ganda">Aktif dengan Fungsi Ganda</option>
@@ -568,8 +775,9 @@
                                         <option value="Rusak Berat">Rusak Berat</option>
                                     </select>
                                 </div>
+                                </div>
                                 <div class="d-flex justify-content-end mt-4">
-                                    <button type="submit" class="btn btn-success btn-lg px-5 py-3" id="submit-button" disabled>
+                                    <button type="submit" class="btn btn-success btn-lg px-5 py-3" id="submit-button">
                                         <i class="fas fa-save me-2"></i>Simpan Data
                                     </button>
                                 </div>
@@ -577,6 +785,7 @@
                                     <div id="school-summary-step-2">
                                         <div id="summary-npsn">-</div>
                                         <div id="summary-nama-sekolah">-</div>
+                                        <div id="summary-bentuk-pendidikan">-</div>
                                         <div id="summary-kecamatan">-</div>
                                     </div>
                                     <button type="button" id="btn-tidak-punya-apar" disabled></button>
@@ -588,11 +797,10 @@
                                     <div id="school-summary-step-3">
                                         <div id="summary-npsn-konfirmasi">-</div>
                                         <div id="summary-nama-sekolah-konfirmasi">-</div>
+                                        <div id="summary-bentuk-pendidikan-konfirmasi">-</div>
                                         <div id="summary-kecamatan-konfirmasi">-</div>
                                     </div>
                                     <textarea class="form-control form-apars" id="fCatatan" rows="3" disabled></textarea>
-                                    <input class="form-check-input form-apars-cb" type="checkbox" value="" id="agreement-checkbox" required disabled>
-                                    <label for="agreement-checkbox" id="agreement-label">Dengan ini saya menyatakan data yang diisikan benar.</label>
                                 </div>
                             </div>
                         </form>
@@ -612,13 +820,19 @@
                 <div class="card">
                     <div class="card-body p-4">
                         <div class="row mb-3">
-                            <div class="col-md-5">
+                            <div class="col-md-4">
+                                <label for="filter-bentuk-pendidikan" class="form-label">Filter Bentuk Pendidikan:</label>
+                                <select id="filter-bentuk-pendidikan" class="form-select">
+                                    <option value="">Semua Bentuk Pendidikan</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
                                 <label for="filter-kecamatan" class="form-label">Filter Kecamatan:</label>
                                 <select id="filter-kecamatan" class="form-select">
                                     <option value="">Semua Kecamatan</option>
                                 </select>
                             </div>
-                            <div class="col-md-5">
+                            <div class="col-md-3">
                                 <label for="filter-status" class="form-label">Filter Status:</label>
                                 <select id="filter-status" class="form-select">
                                     <option value="">Semua Status</option>
@@ -637,9 +851,10 @@
                                 <thead>
                                     <tr>
                                         <th>No</th>
-                                        <th>Kecamatan</th>
                                         <th>NPSN</th>
                                         <th>Nama Sekolah</th>
+                                        <th>Bentuk Pendidikan</th>
+                                        <th>Kecamatan</th>
                                         <th>Status</th>
                                     </tr>
                                 </thead>
@@ -663,7 +878,7 @@
                             <div class="card-body">
                                 <div class="stat-text">
                                     <h5 id="stat-sudah">0</h5>
-                                    <p>Sudah Mengisi</p>
+                                    <p>Sudah Mengisi Data</p>
                                 </div>
                                 <div class="stat-icon text-success">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" class="bi bi-check-circle-fill" viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/></svg>
@@ -676,7 +891,7 @@
                            <div class="card-body">
                                 <div class="stat-text">
                                     <h5 id="stat-belum">0</h5>
-                                    <p>Belum Mengisi</p>
+                                    <p>Belum Mengisi Data</p>
                                 </div>
                                 <div class="stat-icon text-danger">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" class="bi bi-x-circle-fill" viewBox="0 0 16 16">
@@ -690,7 +905,7 @@
 
                 <div class="card shadow-sm mt-4">
                     <div class="card-body">
-                        <h5 class="card-title" id="kabupaten-chart-title">Persentase Pengisian Data per Kabupaten</h5>
+                        <h5 class="card-title" id="kabupaten-chart-title">Persentase Pengisian Data Perpustakaan</h5>
                         <div class="progress" style="height: 30px;">
                             <div id="overall-progress" class="progress-bar bg-success" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
                         </div>
@@ -777,6 +992,31 @@
         return true;
       }
 
+      function getFormPayload() {
+        const formFields = {};
+        document.querySelectorAll('#schoolForm [name]').forEach(field => {
+          if (field.disabled) return;
+          if (field.type === 'button' || field.type === 'submit') return;
+          if (field.name === 'npsn' || field.name === 'npsnTerpilih' || field.name === 'namaSekolah' || field.name === 'kecamatan') return;
+
+          if (field.type === 'radio') {
+            if (field.checked) {
+              formFields[field.name] = field.value;
+            }
+            return;
+          }
+
+          if (field.type === 'checkbox') {
+            formFields[field.name || field.id] = field.checked ? '1' : '';
+            return;
+          }
+
+          formFields[field.name] = String(field.value || '').trim();
+        });
+
+        return formFields;
+      }
+
       function tambahApar() {
         const tbody = document.getElementById('apar-container');
         aparCounter++;
@@ -788,7 +1028,7 @@
         tr.innerHTML = `
           <td class="text-center fw-bold text-muted">${nomorUrut}</td>
           <td>
-            <select class="form-select form-select-sm form-apars apar-kondisi" required>
+            <select class="form-select form-select-sm form-apars apar-kondisi">
               <option value="" disabled selected>Pilih...</option>
               <option value="Baik">Baik</option>
               <option value="Rusak">Rusak</option>
@@ -796,7 +1036,7 @@
             </select>
           </td>
           <td>
-            <select class="form-select form-select-sm form-apars apar-kapasitas" required>
+            <select class="form-select form-select-sm form-apars apar-kapasitas">
               <option value="" disabled selected>Pilih...</option>
               <option value="1 kg">1 kg</option>
               <option value="2 kg">2 kg</option>
@@ -809,7 +1049,7 @@
             </select>
           </td>
           <td>
-            <select class="form-select form-select-sm form-apars apar-media" required>
+            <select class="form-select form-select-sm form-apars apar-media">
               <option value="" disabled selected>Pilih...</option>
               <option value="Dry Powder">Dry Powder</option>
               <option value="CO2">CO2</option>
@@ -820,7 +1060,7 @@
             </select>
           </td>
           <td>
-            <select class="form-select form-select-sm form-apars apar-tempat" required>
+            <select class="form-select form-select-sm form-apars apar-tempat">
               <option value="" disabled selected>Pilih...</option>
               <option value="Ruang Kelas">Ruang Kelas</option>
               <option value="Ruang Guru">Ruang Guru</option>
@@ -874,9 +1114,18 @@
         document.getElementById('fTotal').value = total;
       }
 
-      document.getElementById('btn-tambah-apar').addEventListener('click', tambahApar);
+      const btnTambahApar = document.getElementById('btn-tambah-apar');
+      const btnTidakPunyaApar = document.getElementById('btn-tidak-punya-apar');
+      const btnBatalTidakPunya = document.getElementById('btn-batal-tidak-punya');
+      const statCardSudah = document.getElementById('stat-card-sudah');
+      const statCardBelum = document.getElementById('stat-card-belum');
+      const jenisBangunanSelect = document.getElementById('jenis_bangunan');
+      const radioPerpustakaanAda = document.getElementById('ketersediaan_perpustakaan_ada');
+      const radioPerpustakaanTidak = document.getElementById('ketersediaan_perpustakaan_tidak');
 
-      document.getElementById('btn-tidak-punya-apar').addEventListener('click', function() {
+      if (btnTambahApar) btnTambahApar.addEventListener('click', tambahApar);
+
+      if (btnTidakPunyaApar) btnTidakPunyaApar.addEventListener('click', function() {
         tidakPunyaApar = true;
         // Hapus semua baris perpustakaan jika ada
         document.getElementById('apar-container').innerHTML = '';
@@ -892,7 +1141,7 @@
         document.getElementById('apar-table').style.display = 'none';
       });
 
-      document.getElementById('btn-batal-tidak-punya').addEventListener('click', function() {
+      if (btnBatalTidakPunya) btnBatalTidakPunya.addEventListener('click', function() {
         tidakPunyaApar = false;
         document.getElementById('tidak-punya-apar-alert').classList.add('d-none');
         document.getElementById('apar-table').style.display = '';
@@ -917,10 +1166,13 @@
 
       const npsnField = document.getElementById('npsn');
       const schoolSuggestions = document.getElementById('school-suggestions');
-      const agreementCheckbox = document.getElementById('agreement-checkbox');
-      const agreementLabel = document.getElementById('agreement-label');
       const submitButton = document.getElementById('submit-button');
+      const schoolForm = document.getElementById('schoolForm');
       let allSchools = [];
+
+      if ('scrollRestoration' in history) {
+        history.scrollRestoration = 'manual';
+      }
       
       function hitungTotal() {
         const b = parseInt(document.getElementById('fBaik').value) || 0;
@@ -932,19 +1184,46 @@
       const elApars = document.querySelectorAll('.form-apars');
       const elAparsCb = document.querySelectorAll('.form-apars-cb');
 
+      function setSchoolDependentFieldsDisabled(disabled) {
+        const schoolDependentFields = [
+          document.getElementById('alamat'),
+          document.getElementById('jumlah_guru_dan_tenaga_kependidikan'),
+          document.getElementById('jumlah_siswa'),
+          document.getElementById('ketersediaan_perpustakaan_ada'),
+          document.getElementById('ketersediaan_perpustakaan_tidak')
+        ];
+
+        schoolDependentFields.forEach(field => {
+          if (field) field.disabled = disabled;
+        });
+
+        if (disabled) {
+          const radioAda = document.getElementById('ketersediaan_perpustakaan_ada');
+          const radioTidak = document.getElementById('ketersediaan_perpustakaan_tidak');
+          if (radioAda) radioAda.checked = false;
+          if (radioTidak) radioTidak.checked = false;
+          applyKetersediaanPerpustakaanState('');
+        }
+      }
+
       function updateSchoolSummary(sekolah) {
         const nama = sekolah?.nama || '-';
+        const bentukPendidikan = sekolah?.bentukPendidikan || '-';
         const npsn = sekolah?.npsn || '-';
         const kecamatan = sekolah?.kecamatan || '-';
         const alamat = sekolah?.alamat || '-';
 
         document.getElementById('summary-npsn').textContent = npsn;
         document.getElementById('summary-nama-sekolah').textContent = nama;
+        const summaryBentukPendidikan = document.getElementById('summary-bentuk-pendidikan');
+        if (summaryBentukPendidikan) summaryBentukPendidikan.textContent = bentukPendidikan;
         document.getElementById('summary-kecamatan').textContent = kecamatan;
         const summaryAlamat = document.getElementById('summary-alamat');
         if (summaryAlamat) summaryAlamat.textContent = alamat;
         document.getElementById('summary-npsn-konfirmasi').textContent = npsn;
         document.getElementById('summary-nama-sekolah-konfirmasi').textContent = nama;
+        const summaryBentukPendidikanKonfirmasi = document.getElementById('summary-bentuk-pendidikan-konfirmasi');
+        if (summaryBentukPendidikanKonfirmasi) summaryBentukPendidikanKonfirmasi.textContent = bentukPendidikan;
         document.getElementById('summary-kecamatan-konfirmasi').textContent = kecamatan;
         const summaryAlamatKonfirmasi = document.getElementById('summary-alamat-konfirmasi');
         if (summaryAlamatKonfirmasi) summaryAlamatKonfirmasi.textContent = alamat;
@@ -953,6 +1232,7 @@
       function resetFormSekolahState() {
         const npsnTerpilihInput = document.getElementById('npsnTerpilih');
         const namaSekolahInput = document.getElementById('namaSekolah');
+        const bentukPendidikanInput = document.getElementById('bentukPendidikan');
         const kecamatanInput = document.getElementById('kecamatan');
         const alamatInput = document.getElementById('alamat');
         const feedbackDiv = document.getElementById('npsn-feedback');
@@ -960,8 +1240,10 @@
         foundSchoolData = null;
         npsnTerpilihInput.value = '';
         namaSekolahInput.value = '';
+        if (bentukPendidikanInput) bentukPendidikanInput.value = '';
         kecamatanInput.value = '';
         if (alamatInput) alamatInput.value = '';
+        setSchoolDependentFieldsDisabled(true);
         renderPerpustakaanFields([]);
         updateSchoolSummary(null);
         feedbackDiv.innerText = '';
@@ -980,37 +1262,65 @@
         document.getElementById('btn-tambah-apar').disabled = true;
         document.getElementById('btn-tidak-punya-apar').disabled = true;
 
-        agreementLabel.innerHTML = 'Dengan ini saya, selaku Kepala Sekolah menyatakan bahwa data yang telah saya isikan pada formulir adalah benar sesuai dengan keadaan yang sebenarnya dan dapat dipertanggungjawabkan.';
-        submitButton.disabled = true;
+        submitButton.disabled = false;
       }
 
       function applySelectedSchool(sekolah) {
         const npsnTerpilihInput = document.getElementById('npsnTerpilih');
         const namaSekolahInput = document.getElementById('namaSekolah');
+        const bentukPendidikanInput = document.getElementById('bentukPendidikan');
         const kecamatanInput = document.getElementById('kecamatan');
         const alamatInput = document.getElementById('alamat');
+        const jumlahGuruInput = document.getElementById('jumlah_guru_dan_tenaga_kependidikan');
+        const jumlahSiswaInput = document.getElementById('jumlah_siswa');
         const feedbackDiv = document.getElementById('npsn-feedback');
 
         foundSchoolData = sekolah;
         npsnField.value = `${sekolah.nama} (${sekolah.npsn})`;
         npsnTerpilihInput.value = sekolah.npsn;
         namaSekolahInput.value = sekolah.nama;
-        kecamatanInput.value = sekolah.kecamatan;
-        if (alamatInput) alamatInput.value = sekolah.alamat || '';
+        if (bentukPendidikanInput) bentukPendidikanInput.value = '';
+        kecamatanInput.value = sekolah.kecamatan || '';
+        if (alamatInput) alamatInput.value = '';
+        if (jumlahGuruInput) jumlahGuruInput.value = '';
+        if (jumlahSiswaInput) jumlahSiswaInput.value = '';
+        setSchoolDependentFieldsDisabled(false);
         updateSchoolSummary(sekolah);
         schoolSuggestions.classList.add('d-none');
+        submitButton.disabled = false;
         
         feedbackDiv.innerText = 'Memuat data historis perpustakaan...';
         feedbackDiv.classList.remove('text-danger', 'text-success');
         feedbackDiv.classList.add('text-primary');
-        agreementLabel.innerHTML = 'Dengan ini saya, selaku Kepala Sekolah <strong>' + sekolah.nama + '</strong> menyatakan bahwa data yang telah saya isikan pada formulir adalah benar sesuai dengan keadaan yang sebenarnya dan dapat dipertanggungjawabkan.';
         renderPerpustakaanFields(sekolah.perpustakaanData || []);
+
+        Swal.fire({
+          title: 'Memuat data sekolah...',
+          toast: true,
+          position: 'top-end',
+          showConfirmButton: false,
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+          didOpen: () => Swal.showLoading()
+        });
 
         fetch(`${API_URL}?action=cariSekolah&npsn=${sekolah.npsn}`, { redirect: 'follow' })
           .then(res => res.json())
           .then(data => {
+            Swal.close();
+            if (data.success && data.sekolah) {
+              foundSchoolData = Object.assign({}, foundSchoolData, data.sekolah);
+              if (bentukPendidikanInput) bentukPendidikanInput.value = data.sekolah.bentukPendidikan || '';
+              kecamatanInput.value = data.sekolah.kecamatan || '';
+              if (alamatInput) alamatInput.value = data.sekolah.alamat || '';
+              updateSchoolSummary(foundSchoolData);
+            }
             if (data.success && Array.isArray(data.perpustakaanData)) {
               renderPerpustakaanFields(data.perpustakaanData);
+              const jumlahGuruField = data.perpustakaanData.find(field => field.key === 'jumlah_guru_dan_tenaga_kependidikan');
+              const jumlahSiswaField = data.perpustakaanData.find(field => field.key === 'jumlah_siswa');
+              if (jumlahGuruInput) jumlahGuruInput.value = jumlahGuruField ? String(jumlahGuruField.value || '') : '';
+              if (jumlahSiswaInput) jumlahSiswaInput.value = jumlahSiswaField ? String(jumlahSiswaField.value || '') : '';
             }
             if (data.success && data.aparData && data.aparData.sudahMengisi) {
                feedbackDiv.innerText = 'Data historis perpustakaan berhasil dimuat dari database.';
@@ -1034,7 +1344,7 @@
                }
                document.getElementById('fCatatan').value = data.aparData.catatanTambahan || '';
             } else {
-               feedbackDiv.innerText = 'Data sekolah dipilih. Belum ada rekam data perpustakaan.';
+               feedbackDiv.innerText = 'Data sekolah dipilih.';
                feedbackDiv.classList.remove('text-primary');
                feedbackDiv.classList.add('text-success');
             }
@@ -1048,6 +1358,7 @@
             }
           })
           .catch(err => {
+            Swal.close();
             feedbackDiv.innerText = getApiErrorMessage(
               err,
               'Gagal memuat histori data. Periksa akses deployment Apps Script atau isi ulang secara manual.'
@@ -1115,6 +1426,8 @@
       }
 
       const formattedPerpustakaanNumberFieldIds = new Set([
+        'jumlah_guru_dan_tenaga_kependidikan',
+        'jumlah_siswa',
         'jumlah_karyawan',
         'jumlah_judul_koleksi_tercetak',
         'jumlah_eksemplar_koleksi_tercetak',
@@ -1146,6 +1459,15 @@
         'jumlah_anggaran_untuk_peningkatan_pelayanan_dan_pengelolaan_perpustakaan_selama_1_tahun_terakhir'
       ]);
 
+      const predefinedJenisBangunanValues = new Set([
+        '',
+        'Gedung Permanen (khusus untuk perpustakaan)',
+        'Ruang Kelas yang dialihfungsikan',
+        'Ruang Guru/Kantor yang disekat',
+        'Selasar/Lobby sekolah',
+        '__lainnya__'
+      ]);
+
       function formatRibuan(value) {
         const digits = String(value || '').replace(/\D/g, '');
         if (!digits) return '';
@@ -1165,6 +1487,50 @@
         }
       }
 
+      function applyKetersediaanPerpustakaanState(value) {
+        const normalized = String(value || '').trim().toLowerCase();
+        const isAda = normalized === 'ada';
+        const isTidak = normalized === 'tidak';
+        const dependentSections = document.getElementById('perpustakaan-dependent-sections');
+        const kondisiSection = document.getElementById('kondisi-perpustakaan-section');
+        const dependentFields = document.querySelectorAll('#perpustakaan-fields-container input, #perpustakaan-fields-container select, #perpustakaan-fields-container textarea, #kondisi-perpustakaan-section input, #kondisi-perpustakaan-section select, #kondisi-perpustakaan-section textarea');
+
+        if (dependentSections) {
+          dependentSections.classList.toggle('d-none', !isAda);
+        }
+        if (kondisiSection) {
+          kondisiSection.classList.toggle('d-none', !isAda);
+        }
+
+        dependentFields.forEach(field => {
+          if (!Object.prototype.hasOwnProperty.call(field.dataset, 'wasRequired')) {
+            field.dataset.wasRequired = field.required ? '1' : '0';
+          }
+
+          field.disabled = !isAda;
+          field.required = isAda && field.dataset.wasRequired === '1';
+
+          if (!isAda) {
+            if (field.tagName === 'SELECT') field.value = '';
+            else field.value = '';
+          }
+        });
+
+        const radioAda = document.getElementById('ketersediaan_perpustakaan_ada');
+        const radioTidak = document.getElementById('ketersediaan_perpustakaan_tidak');
+        if (radioAda) radioAda.checked = isAda;
+        if (radioTidak) radioTidak.checked = isTidak;
+
+        if (!isAda) {
+          const jenisBangunanLainnyaWrapper = document.getElementById('jenis_bangunan_lainnya_wrapper');
+          const jenisBangunanLainnyaInput = document.getElementById('jenis_bangunan_lainnya');
+          if (jenisBangunanLainnyaWrapper) jenisBangunanLainnyaWrapper.classList.add('d-none');
+          if (jenisBangunanLainnyaInput) jenisBangunanLainnyaInput.value = '';
+        } else {
+          toggleJenisBangunanLainnya();
+        }
+      }
+
       function isLongField(label) {
         const text = String(label || '').toLowerCase();
         return /alamat|keterangan|catatan|deskripsi|uraian|informasi|koleksi|sarana|prasarana/.test(text);
@@ -1175,16 +1541,44 @@
           document.querySelectorAll('#perpustakaan-fields-container input, #perpustakaan-fields-container textarea').forEach(input => {
             input.value = '';
           });
-          const jenisBanguanSelect = document.getElementById('jenis_banguan');
-          const jenisBanguanLainnyaWrapper = document.getElementById('jenis_banguan_lainnya_wrapper');
-          const jenisBanguanLainnyaInput = document.getElementById('jenis_banguan_lainnya');
-          if (jenisBanguanSelect) jenisBanguanSelect.value = '';
-          if (jenisBanguanLainnyaWrapper) jenisBanguanLainnyaWrapper.classList.add('d-none');
-          if (jenisBanguanLainnyaInput) jenisBanguanLainnyaInput.value = '';
+          document.querySelectorAll('#perpustakaan-fields-container select').forEach(select => {
+            select.value = '';
+          });
+          const jenisBangunanSelect = document.getElementById('jenis_bangunan');
+          const jenisBangunanLainnyaWrapper = document.getElementById('jenis_bangunan_lainnya_wrapper');
+          const jenisBangunanLainnyaInput = document.getElementById('jenis_bangunan_lainnya');
+          if (jenisBangunanSelect) jenisBangunanSelect.value = '';
+          if (jenisBangunanLainnyaWrapper) jenisBangunanLainnyaWrapper.classList.add('d-none');
+          if (jenisBangunanLainnyaInput) jenisBangunanLainnyaInput.value = '';
+          applyKetersediaanPerpustakaanState('');
           return;
         }
 
+        let ketersediaanValue = '';
         fields.forEach(field => {
+          if (field.key === 'ketersediaan_perpustakaan') {
+            ketersediaanValue = String(field.value || '');
+            return;
+          }
+
+          if (field.key === 'jenis_bangunan') {
+            const rawValue = String(field.value || '');
+            const jenisBangunanInput = document.getElementById('jenis_bangunan');
+            const jenisBangunanLainnyaInput = document.getElementById('jenis_bangunan_lainnya');
+            const jenisBangunanLainnyaWrapper = document.getElementById('jenis_bangunan_lainnya_wrapper');
+
+            if (jenisBangunanInput) {
+              if (rawValue && !predefinedJenisBangunanValues.has(rawValue)) {
+                jenisBangunanInput.value = '__lainnya__';
+                if (jenisBangunanLainnyaWrapper) jenisBangunanLainnyaWrapper.classList.remove('d-none');
+                if (jenisBangunanLainnyaInput) jenisBangunanLainnyaInput.value = rawValue;
+              } else {
+                jenisBangunanInput.value = rawValue;
+              }
+            }
+            return;
+          }
+
           const input = document.getElementById(field.key);
           if (input) {
             input.value = String(field.value || '');
@@ -1192,20 +1586,30 @@
           }
         });
 
-        toggleJenisBanguanLainnya();
+        applyKetersediaanPerpustakaanState(ketersediaanValue);
+        toggleJenisBangunanLainnya();
       }
 
-      function toggleJenisBanguanLainnya() {
-        const jenisBanguanSelect = document.getElementById('jenis_banguan');
-        const jenisBanguanLainnyaWrapper = document.getElementById('jenis_banguan_lainnya_wrapper');
-        const jenisBanguanLainnyaInput = document.getElementById('jenis_banguan_lainnya');
-        if (!jenisBanguanSelect || !jenisBanguanLainnyaWrapper || !jenisBanguanLainnyaInput) return;
+      function toggleJenisBangunanLainnya() {
+        const jenisBangunanSelect = document.getElementById('jenis_bangunan');
+        const jenisBangunanLainnyaWrapper = document.getElementById('jenis_bangunan_lainnya_wrapper');
+        const jenisBangunanLainnyaInput = document.getElementById('jenis_bangunan_lainnya');
+        if (!jenisBangunanSelect || !jenisBangunanLainnyaWrapper || !jenisBangunanLainnyaInput) return;
 
-        if (jenisBanguanSelect.value === '__lainnya__') {
-          jenisBanguanLainnyaWrapper.classList.remove('d-none');
+        if (jenisBangunanSelect.disabled) {
+          jenisBangunanLainnyaWrapper.classList.add('d-none');
+          jenisBangunanLainnyaInput.value = '';
+          jenisBangunanLainnyaInput.required = false;
+          return;
+        }
+
+        if (jenisBangunanSelect.value === '__lainnya__') {
+          jenisBangunanLainnyaWrapper.classList.remove('d-none');
+          jenisBangunanLainnyaInput.required = true;
         } else {
-          jenisBanguanLainnyaWrapper.classList.add('d-none');
-          jenisBanguanLainnyaInput.value = '';
+          jenisBangunanLainnyaWrapper.classList.add('d-none');
+          jenisBangunanLainnyaInput.value = '';
+          jenisBangunanLainnyaInput.required = false;
         }
       }
 
@@ -1322,10 +1726,24 @@
             allStatsData = res.data; // Cache used by statistics as well
 
             const tableData = rows.map((row, index) => {
-                return [ index + 1, row[2] || '', row[0] || '', row[1] || '', row[3] || 'Belum Mengisi' ];
+                return [
+                    index + 1,
+                    row.npsn || '',
+                    row.nama || '',
+                    row.bentukPendidikan || '',
+                    row.kecamatan || '',
+                    row.status || 'Belum Mengisi'
+                ];
             });
 
-            const uniqueKecamatan = [...new Set(rows.map(item => item[2]).filter(Boolean))].sort();
+            const uniqueBentukPendidikan = [...new Set(rows.map(item => item.bentukPendidikan).filter(Boolean))].sort();
+            const filterBentukPendidikan = document.getElementById('filter-bentuk-pendidikan');
+            filterBentukPendidikan.innerHTML = '<option value="">Semua Bentuk Pendidikan</option>';
+            uniqueBentukPendidikan.forEach(bentuk => {
+                filterBentukPendidikan.innerHTML += `<option value="${bentuk}">${bentuk}</option>`;
+            });
+
+            const uniqueKecamatan = [...new Set(rows.map(item => item.kecamatan).filter(Boolean))].sort();
             const filterKecamatan = document.getElementById('filter-kecamatan');
             filterKecamatan.innerHTML = '<option value="">Semua Kecamatan</option>';
             uniqueKecamatan.forEach(kec => {
@@ -1336,8 +1754,8 @@
                 destroy: true,
                 data: tableData,
                 columns: [
-                    { title: "No" }, { title: "Kecamatan" }, { title: "NPSN" },
-                    { title: "Nama Sekolah" }, { title: "Status" }
+                    { title: "No" }, { title: "NPSN" }, { title: "Nama Sekolah" },
+                    { title: "Bentuk Pendidikan" }, { title: "Kecamatan" }, { title: "Status" }
                 ],
                 dom: "<'row'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6 d-flex justify-content-end gap-2'fB>>" + "<'row'<'col-sm-12'tr>>" + "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
                 buttons: [{
@@ -1347,7 +1765,7 @@
                     className: 'btn btn-success'
                 }],
                 columnDefs: [{
-                    targets: 4, 
+                    targets: 5, 
                     render: function (data) {
                         return data === 'Sudah Mengisi' ? 
                             `<span class="badge bg-success">Sudah Mengisi</span>` : 
@@ -1356,10 +1774,11 @@
                 }]
             });
 
-            $('#filter-kecamatan').on('change', function(){ statusTable.column(1).search(this.value).draw(); });
-            $('#filter-status').on('change', function(){ statusTable.column(4).search(this.value).draw(); });
+            $('#filter-bentuk-pendidikan').on('change', function(){ statusTable.column(3).search(this.value).draw(); });
+            $('#filter-kecamatan').on('change', function(){ statusTable.column(4).search(this.value).draw(); });
+            $('#filter-status').on('change', function(){ statusTable.column(5).search(this.value).draw(); });
             $('#reset-filter').on('click', function(){
-                $('#filter-kecamatan').val(''); $('#filter-status').val('');
+                $('#filter-bentuk-pendidikan').val(''); $('#filter-kecamatan').val(''); $('#filter-status').val('');
                 statusTable.search('').columns().search('').draw();
             });
 
@@ -1417,20 +1836,20 @@
         
         if (selectedStatus === 'Sudah Mengisi') {
             overallPercentage = totalSchools > 0 ? (sudahMengisi / totalSchools * 100) : 0;
-            overallText.innerText = `${sudahMengisi} dari ${totalSchools} Satuan Pendidikan telah mengisi.`;
-            kabChartTitle.innerText = `Persentase Kabupaten (Status: Sudah Mengisi)`;
-            kecChartTitle.innerText = `Persentase per Kecamatan (Status: Sudah Mengisi)`;
+            overallText.innerText = `${sudahMengisi} dari ${totalSchools} Satuan Pendidikan sudah mengisi kolom Ketersediaan Perpustakaan.`;
+            kabChartTitle.innerText = `Persentase Satuan Pendidikan yang Sudah Mengisi Data Perpustakaan`;
+            kecChartTitle.innerText = `Persentase per Kecamatan (Status: Sudah Mengisi Data)`;
             progressBgClass = 'bg-success';
         } else if (selectedStatus === 'Belum Mengisi') {
             overallPercentage = totalSchools > 0 ? (belumMengisi / totalSchools * 100) : 0;
-            overallText.innerText = `${belumMengisi} dari ${totalSchools} Satuan Pendidikan belum mengisi.`;
-            kabChartTitle.innerText = `Persentase Kabupaten (Status: Belum Mengisi)`;
-            kecChartTitle.innerText = `Persentase per Kecamatan (Status: Belum Mengisi)`;
+            overallText.innerText = `${belumMengisi} dari ${totalSchools} Satuan Pendidikan belum mengisi kolom Ketersediaan Perpustakaan.`;
+            kabChartTitle.innerText = `Persentase Satuan Pendidikan yang Belum Mengisi Data Perpustakaan`;
+            kecChartTitle.innerText = `Persentase per Kecamatan (Status: Belum Mengisi Data)`;
             progressBgClass = 'bg-danger';
         } else {
             overallPercentage = totalSchools > 0 ? (sudahMengisi / totalSchools * 100) : 0;
-            overallText.innerText = `Menampilkan data keseluruhan: ${sudahMengisi} dari ${totalSchools} telah mengisi.`;
-            kabChartTitle.innerText = `Persentase Pengisian Data per Kabupaten`;
+            overallText.innerText = `Menampilkan data keseluruhan: ${sudahMengisi} dari ${totalSchools} Satuan Pendidikan sudah mengisi kolom Ketersediaan Perpustakaan.`;
+            kabChartTitle.innerText = `Persentase Pengisian Data Perpustakaan`;
             kecChartTitle.innerText = `Persentase Pengisian Data per Kecamatan`;
             progressBgClass = 'bg-success';
         }
@@ -1503,16 +1922,20 @@
         });
       }
 
-      document.getElementById('stat-card-sudah').addEventListener('click', function() {
+      if (statCardSudah) statCardSudah.addEventListener('click', function() {
           updateCharts(this.classList.contains('active') ? 'Semua' : 'Sudah Mengisi');
       });
 
-      document.getElementById('stat-card-belum').addEventListener('click', function() {
+      if (statCardBelum) statCardBelum.addEventListener('click', function() {
           updateCharts(this.classList.contains('active') ? 'Semua' : 'Belum Mengisi');
       });
 
       npsnField.addEventListener('focus', function() {
         handleSchoolSearch(true);
+      });
+
+      document.addEventListener('input', function(e) {
+        maybeFormatPerpustakaanNumberInput(e.target);
       });
 
       npsnField.addEventListener('click', function() {
@@ -1524,7 +1947,14 @@
         debounceTimeout = setTimeout(() => handleSchoolSearch(false), 200);
       });
 
-      document.getElementById('jenis_banguan').addEventListener('change', toggleJenisBanguanLainnya);
+      if (jenisBangunanSelect) jenisBangunanSelect.addEventListener('change', toggleJenisBangunanLainnya);
+      if (radioPerpustakaanAda) radioPerpustakaanAda.addEventListener('change', function() {
+        applyKetersediaanPerpustakaanState('Ada');
+      });
+      if (radioPerpustakaanTidak) radioPerpustakaanTidak.addEventListener('change', function() {
+        applyKetersediaanPerpustakaanState('Tidak');
+      });
+      applyKetersediaanPerpustakaanState('');
 
       document.addEventListener('click', function(e) {
         if (!npsnField.contains(e.target) && !schoolSuggestions.contains(e.target)) {
@@ -1544,37 +1974,33 @@
         });
       }
 
-      document.getElementById("schoolForm").addEventListener("submit", function(e) {
-        e.preventDefault();
-        
-        const total = document.querySelectorAll('.apar-item').length;
-        if (total === 0 && !tidakPunyaApar) {
-            Swal.fire('Peringatan', 'Harap tambahkan minimal 1 data perpustakaan, atau pilih "Tidak Memiliki Perpustakaan".', 'warning');
+      function handleSchoolFormSubmit(e) {
+        if (e) e.preventDefault();
+
+        if (submitButton.disabled) {
             return;
         }
 
+        if (!foundSchoolData || !foundSchoolData.npsn) {
+            npsnField.reportValidity();
+            npsnField.focus();
+            return;
+        }
+
+        if (!schoolForm.reportValidity()) {
+            return;
+        }
+        
         const btn = document.getElementById('submit-button');
         btn.disabled = true;
         btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Mengirim...';
 
-        // Kumpulkan semua data individual perpustakaan
-        if (!tidakPunyaApar && !validasiDataApar()) {
-            Swal.fire('Peringatan', 'Data pada tabel perpustakaan belum lengkap. Silakan lengkapi semua isian terlebih dahulu.', 'warning');
-            btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-save me-2"></i>Simpan Data';
-            return;
-        }
+        const formFields = getFormPayload();
 
-        const aparsData = [];
-        document.querySelectorAll('.apar-item').forEach(item => {
-            aparsData.push({
-                kondisi: item.querySelector('.apar-kondisi').value,
-                kapasitas: item.querySelector('.apar-kapasitas').value,
-                media: item.querySelector('.apar-media').value,
-                tempatPenyimpanan: item.querySelector('.apar-tempat').value,
-                tglExp: item.querySelector('.apar-tgl-exp').value
-            });
-        });
+        if (formFields.jenis_bangunan === '__lainnya__') {
+          formFields.jenis_bangunan = String(formFields.jenis_bangunan_lainnya || '').trim();
+        }
+        delete formFields.jenis_bangunan_lainnya;
 
         const formData = {
           action: 'simpan',
@@ -1582,9 +2008,8 @@
               npsn                 : foundSchoolData.npsn,
               namaSekolah          : foundSchoolData.nama,
               kecamatan            : foundSchoolData.kecamatan,
-              apars                : aparsData,
-              tidakMemilikiApar    : tidakPunyaApar,
-              catatanTambahan      : document.getElementById('fCatatan').value
+              alamat               : document.getElementById('alamat').value,
+              formFields           : formFields
           }
         };
 
@@ -1597,22 +2022,18 @@
         .then(res => res.json())
         .then(res => {
             if (res.success) {
-                Swal.fire('Berhasil!', 'Data perpustakaan berhasil disimpan.', 'success');
-                document.getElementById("schoolForm").reset();
-                document.getElementById("apar-container").innerHTML = ''; // Hapus baris tabel dinamis
-                document.getElementById('apar-empty-msg').style.display = '';
-                document.getElementById('apar-table').style.display = '';
-                document.getElementById('tidak-punya-apar-alert').classList.add('d-none');
-                aparCounter = 0;
-                tidakPunyaApar = false;
-                document.getElementById('fTotal').value = 0;
-                foundSchoolData = null;
-                elApars.forEach(el => el.disabled = true);
-                elAparsCb.forEach(el => el.disabled = true);
-                document.getElementById('btn-tambah-apar').disabled = true;
-                document.getElementById('btn-tidak-punya-apar').disabled = true;
-                btn.disabled = true;
                 btn.innerHTML = '<i class="fas fa-save me-2"></i>Simpan Data';
+                Swal.fire({
+                    title: 'Berhasil!',
+                    text: 'Data perpustakaan berhasil disimpan.',
+                    icon: 'success',
+                    confirmButtonText: 'OK',
+                    allowOutsideClick: false,
+                    allowEscapeKey: false
+                }).then(() => {
+                    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+                    window.location.reload();
+                });
             } else {
                 Swal.fire('Gagal', res.message, 'error');
                 btn.disabled = false;
@@ -1624,6 +2045,15 @@
             btn.disabled = false;
             btn.innerHTML = '<i class="fas fa-save me-2"></i>Simpan Data';
         });
+      }
+
+      schoolForm.addEventListener('submit', handleSchoolFormSubmit);
+      submitButton.addEventListener('click', function(e) {
+        handleSchoolFormSubmit(e);
+      });
+
+      window.addEventListener('load', function() {
+        window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
       });
       
       showPage('formulir');
