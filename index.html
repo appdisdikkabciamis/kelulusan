@@ -618,6 +618,8 @@
         }
         .lpg-card {
             height: 100%;
+            display: flex;
+            flex-direction: column;
             background: #fff;
             border: 1px solid #ffe0b8;
             border-radius: 1rem;
@@ -956,7 +958,7 @@
                                         <div class="lpg-icon"><i class="fas fa-graduation-cap"></i></div>
                                         <div>
                                             <h5 class="lpg-section-title mb-1">Data Kelulusan Siswa</h5>
-                                            <p class="lpg-section-subtitle mb-0">Isi jumlah siswa yang lulus pada kolom yang tersedia. Jumlah Peserta Didik ditampilkan otomatis dari Manajemen Ijazah</p>
+                                            <p class="lpg-section-subtitle mb-0">Isi jumlah siswa yang lulus mendapatkan ijazah pada kolom yang tersedia. Jumlah Peserta Didik ditampilkan otomatis dari Manajemen Ijazah</p>
                                         </div>
                                     </div>
                                     <div class="row g-4 align-items-stretch">
@@ -971,7 +973,7 @@
                                                                 <div class="lpg-card-note">Total Siswa Kelas 6</div>
                                                             </div>
                                                         </div>
-                                                        <div class="mb-2 text-center text-muted small fw-semibold">Jumlah peserta didik</div>
+                                                        <div class="mt-auto mb-2 text-center text-muted small fw-semibold">Jumlah peserta didik</div>
                                                         <input type="number" min="0" step="1" inputmode="numeric" class="form-control lpg-quantity-input" id="jumlah_peserta_didik" name="jumlah_peserta_didik" readonly disabled>
                                                     </div>
                                                 </div>
@@ -981,10 +983,10 @@
                                                             <div class="lpg-icon lpg-size-icon is-medium"><i class="fas fa-user-graduate"></i></div>
                                                             <div>
                                                                 <h6 class="lpg-card-title">Siswa Lulus</h6>
-                                                                <div class="lpg-card-note">Jumlah yang lulus</div>
+                                                                <div class="lpg-card-note">Jumlah yang lulus mendapatkan ijazah</div>
                                                             </div>
                                                         </div>
-                                                        <div class="mb-2 text-center text-muted small fw-semibold">Jumlah siswa lulus</div>
+                                                        <div class="mt-auto mb-2 text-center text-muted small fw-semibold">Jumlah siswa lulus</div>
                                                         <input type="number" min="0" step="1" inputmode="numeric" class="form-control lpg-quantity-input" id="jumlah_peserta_lulus" name="jumlah_peserta_lulus" required disabled>
                                                     </div>
                                                 </div>
@@ -997,7 +999,7 @@
                                                                 <div class="lpg-card-note">Otomatis dihitung</div>
                                                             </div>
                                                         </div>
-                                                        <div class="mb-2 text-center text-muted small fw-semibold">Siswa tidak lulus</div>
+                                                        <div class="mt-auto mb-2 text-center text-muted small fw-semibold">Siswa tidak lulus</div>
                                                         <input type="number" class="form-control lpg-quantity-input text-danger" id="jumlah_peserta_tidak_lulus" readonly disabled>
                                                     </div>
                                                 </div>
