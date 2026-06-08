@@ -8,6 +8,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.bootstrap5.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -15,22 +16,29 @@
     
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     
-    <title>PUSTAKA - Pusat Data Perpustakaan</title>
+    <title>Pendataan Kelulusan Sekolah</title>
     
     <style>
+        :root {
+            --theme-navy: #071e48;
+            --theme-gold: #d1b06b;
+            --theme-navy-soft: #12315f;
+            --theme-gold-soft: #f5ead0;
+            --theme-bg: #f4f6fb;
+        }
         html, body {
             height: 100%;
         }
         body { 
-            background-color: #f8f9fa; 
+            background-color: var(--theme-bg);
             display: flex;
             flex-direction: column;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            font-family: Urbanist, system-ui;
         }
         main {
             flex-shrink: 0;
         }
-        .header-banner { background-color: #159646; }
+        .header-banner { background: #802b2b; }
         .navbar {
             padding-top: 1.5rem;
             padding-bottom: 1.5rem;
@@ -39,13 +47,43 @@
             font-family: inherit;
             font-size: 1rem;
             font-weight: 700;
+            white-space: normal;
+        }
+        .navbar-brand > div,
+        .navbar-brand span {
+            max-width: 100%;
+            min-width: 0;
+        }
+        .navbar.bg-white {
+            background-color: #fff !important;
+        }
+        .navbar-light .navbar-brand,
+        .navbar-light .navbar-brand:hover,
+        .navbar-light .navbar-brand:focus,
+        .navbar-light .navbar-nav .nav-link {
+            color: var(--theme-navy);
+        }
+        .navbar-light .navbar-nav .nav-link.active,
+        .navbar-light .navbar-nav .show > .nav-link {
+            color: var(--theme-gold);
+            font-weight: 800;
+        }
+        .navbar-light .navbar-nav .nav-link:hover,
+        .navbar-light .navbar-nav .nav-link:focus {
+            color: var(--theme-gold);
+        }
+        .navbar-light .navbar-toggler {
+            border-color: rgba(7, 30, 72, 0.22);
+        }
+        .navbar-light .navbar-toggler-icon {
+            filter: none;
         }
         .card, .stat-card {
-            background-color: #f1f4fb;
+            background-color: #fff;
             border: none;
         }
         .form-control, .form-select, #reset-filter {
-            border: 1px solid #000;
+            border: 1px solid rgba(7, 30, 72, 0.22);
             padding-top: 0.75rem;
             padding-bottom: 0.75rem;
             height: calc(1.5em + 1.5rem + 2px);
@@ -54,7 +92,6 @@
             height: auto;
         }
         #npsn::placeholder,
-        #npsnTerpilih::placeholder,
         #namaSekolah::placeholder,
         #kecamatan::placeholder,
         #alamat::placeholder,
@@ -65,19 +102,19 @@
             opacity: 1;
         }
         .ketersediaan-panel {
-            background: linear-gradient(135deg, #edf8f1 0%, #f9fcfa 100%);
-            border: 1px solid #bfdcc9;
+            background: linear-gradient(135deg, #fffdf7 0%, #fff 100%);
+            border: 1px solid rgba(209, 176, 107, 0.38);
             border-radius: 1rem;
             padding: 1.5rem;
-            box-shadow: 0 12px 24px rgba(21, 150, 70, 0.08);
+            box-shadow: 0 12px 24px rgba(7, 30, 72, 0.08);
             margin-bottom: 1.5rem;
         }
         .school-search-panel {
-            background: linear-gradient(135deg, #eef4ff 0%, #f9fbff 100%);
-            border: 1px solid #c8d9f8;
+            background: linear-gradient(135deg, #fffdf7 0%, #fefbf4 100%);
+            border: 1px solid rgba(209, 176, 107, 0.42);
             border-radius: 1rem;
             padding: 1.5rem;
-            box-shadow: 0 14px 28px rgba(26, 115, 232, 0.12);
+            box-shadow: 0 14px 28px rgba(7, 30, 72, 0.12);
             margin-bottom: 1.5rem;
             position: relative;
             overflow: visible;
@@ -87,22 +124,52 @@
             position: absolute;
             inset: 0;
             border-radius: inherit;
-            background: radial-gradient(circle at top right, rgba(26, 115, 232, 0.12), transparent 42%);
+            background: radial-gradient(circle at top right, rgba(209, 176, 107, 0.16), transparent 42%);
             pointer-events: none;
         }
         .school-search-panel-inner {
             position: relative;
             z-index: 1;
         }
+        .school-loading-overlay {
+            position: absolute;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(2px);
+            border-radius: 1rem;
+            z-index: 10;
+        }
+        .school-loading-overlay.is-visible {
+            display: flex;
+        }
+        .school-loading-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem 1.25rem;
+            border-radius: 1rem;
+            background: #fff;
+            color: var(--theme-navy);
+            box-shadow: 0 16px 32px rgba(7, 30, 72, 0.15);
+            min-width: 180px;
+        }
+        .school-loading-card i {
+            color: var(--theme-gold);
+            font-size: 1.6rem;
+        }
         .school-search-title {
             font-size: 1.15rem;
             font-weight: 800;
-            color: #123a78;
+            color: var(--theme-navy);
             margin-bottom: 0.45rem;
         }
         .school-search-subtitle {
             font-size: 0.95rem;
-            color: #4a6288;
+            color: #4d5870;
             margin-bottom: 1.1rem;
             line-height: 1.5;
         }
@@ -117,24 +184,24 @@
             left: 1rem;
             top: 50%;
             transform: translateY(-50%);
-            color: #1a73e8;
+            color: var(--theme-gold);
             font-size: 0.95rem;
             pointer-events: none;
             z-index: 2;
         }
         #npsn {
             padding-left: 2.75rem;
-            border: 1px solid #9bbcf5;
+            border: 1px solid rgba(7, 30, 72, 0.22);
             background-color: #fff;
-            box-shadow: 0 1px 0 rgba(26, 115, 232, 0.04);
+            box-shadow: 0 1px 0 rgba(7, 30, 72, 0.04);
         }
         #npsn:focus {
-            border-color: #1a73e8;
-            box-shadow: 0 0 0 0.25rem rgba(26, 115, 232, 0.14);
+            border-color: var(--theme-gold);
+            box-shadow: 0 0 0 0.25rem rgba(209, 176, 107, 0.18);
         }
         #school-suggestions {
             margin-top: 0.55rem;
-            border: 1px solid #c8d9f8;
+            border: 1px solid rgba(7, 30, 72, 0.14);
             border-radius: 0.9rem;
             overflow: hidden;
             background: #fff;
@@ -150,7 +217,7 @@
         }
         #school-suggestions .list-group-item:hover,
         #school-suggestions .list-group-item:focus {
-            background-color: #eef4ff;
+            background-color: rgba(209, 176, 107, 0.12);
         }
         #npsn-feedback {
             margin-top: 0.8rem;
@@ -163,7 +230,7 @@
         .ketersediaan-title {
             font-size: 1.15rem;
             font-weight: 800;
-            color: #0b5d2d;
+            color: var(--theme-navy);
             margin-bottom: 0.5rem;
         }
         .ketersediaan-subtitle {
@@ -210,25 +277,34 @@
         }
         .ketersediaan-option .form-check-label:hover {
             transform: translateY(-1px);
-            border-color: #159646;
-            box-shadow: 0 8px 18px rgba(21, 150, 70, 0.12);
+            border-color: var(--theme-gold);
+            box-shadow: 0 8px 18px rgba(7, 30, 72, 0.12);
         }
         .ketersediaan-option .form-check-input:checked + .form-check-label {
-            border-color: #159646;
-            background: #159646;
+            border-color: var(--theme-navy);
+            background: var(--theme-navy);
             color: #fff;
-            box-shadow: 0 12px 22px rgba(21, 150, 70, 0.22);
+            box-shadow: 0 12px 22px rgba(7, 30, 72, 0.22);
         }
         .dt-buttons .btn {
-            background-color: #198754;
+            background-color: var(--theme-navy);
             color: white;
             border: none;
         }
         .dt-buttons .btn:hover {
-            background-color: #157347;
+            background-color: var(--theme-navy-soft);
         }
         #submit-button {
             cursor: pointer;
+            background-color: var(--theme-navy);
+            border-color: var(--theme-navy);
+            color: #fff;
+        }
+        #submit-button:hover,
+        #submit-button:focus {
+            background-color: var(--theme-gold);
+            border-color: var(--theme-gold);
+            color: var(--theme-navy);
         }
         #submit-button:disabled {
             cursor: not-allowed;
@@ -252,8 +328,8 @@
             box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         }
         .stat-card.active {
-            border: 2px solid #0d6efd;
-            box-shadow: 0 0 0 .25rem rgba(13,110,253,.25);
+            border: 2px solid var(--theme-gold);
+            box-shadow: 0 0 0 .25rem rgba(209,176,107,.25);
         }
         .stat-card .stat-icon {
             font-size: 2.5rem;
@@ -267,11 +343,27 @@
             margin-bottom: 0;
             font-size: 0.9rem;
         }
+        .text-success {
+            color: var(--theme-navy) !important;
+        }
+        .bg-success {
+            background-color: var(--theme-navy) !important;
+        }
+        .btn-success {
+            background-color: var(--theme-navy);
+            border-color: var(--theme-navy);
+        }
+        .btn-success:hover,
+        .btn-success:focus {
+            background-color: var(--theme-gold);
+            border-color: var(--theme-gold);
+            color: var(--theme-navy);
+        }
         @media (max-width: 991.98px) {
             .navbar .container {
                 align-items: center;
-                padding-left: 3rem;
-                padding-right: 3rem;
+                padding-left: 1rem;
+                padding-right: 1rem;
             }
             .navbar-brand {
                 display: flex;
@@ -284,8 +376,11 @@
                 white-space: normal;
                 text-align: left;
             }
+            .navbar-brand span {
+                overflow-wrap: break-word;
+            }
             .navbar-toggler {
-                margin-left: 1rem;
+                margin-left: 0.5rem;
                 flex: 0 0 auto;
                 align-self: center;
             }
@@ -311,6 +406,40 @@
             }
             .ketersediaan-option .form-check-label {
                 font-size: 1.05rem;
+            }
+        }
+        @media (max-width: 575.98px) {
+            .navbar .container {
+                flex-wrap: wrap;
+            }
+            .navbar {
+                padding-top: 1rem;
+                padding-bottom: 1rem;
+            }
+            .navbar-brand {
+                flex: 1 1 calc(100% - 58px);
+                max-width: calc(100% - 58px);
+                font-size: 0.66rem;
+                line-height: 1.25;
+            }
+            .navbar-brand img {
+                width: 32px !important;
+                height: 32px !important;
+            }
+            .navbar-toggler {
+                padding: 0.25rem 0.5rem;
+            }
+            .navbar-toggler-icon {
+                width: 1.25em;
+                height: 1.25em;
+            }
+            .navbar-collapse {
+                flex-basis: 100%;
+            }
+            .site-footer {
+                min-height: 160px !important;
+                padding-top: 3.25rem !important;
+                padding-bottom: 2.75rem !important;
             }
         }
         @media (min-width: 992px) {
@@ -350,7 +479,7 @@
             transition: background-color 0.3s;
         }
         .step.completed:not(:last-child)::after {
-            background-color: #198754;
+            background-color: var(--theme-navy);
         }
         .step-circle {
             width: 38px;
@@ -369,14 +498,14 @@
             border: 3px solid #dee2e6;
         }
         .step.active .step-circle {
-            background-color: #0d6efd;
+            background-color: var(--theme-navy);
             color: #fff;
-            border-color: #0d6efd;
+            border-color: var(--theme-gold);
         }
         .step.completed .step-circle {
-            background-color: #198754;
-            color: #fff;
-            border-color: #198754;
+            background-color: var(--theme-gold);
+            color: var(--theme-navy);
+            border-color: var(--theme-gold);
         }
         .step-label {
             margin-top: 8px;
@@ -386,10 +515,10 @@
             text-align: center;
         }
         .step.active .step-label {
-            color: #0d6efd;
+            color: var(--theme-navy);
         }
         .step.completed .step-label {
-            color: #198754;
+            color: var(--theme-gold);
         }
 
         /* Panel form tunggal */
@@ -472,6 +601,223 @@
         .perpustakaan-field-input {
             min-height: 46px;
         }
+        .lpg-usage-panel {
+            background: linear-gradient(135deg, #fffdf7 0%, #fff 58%, #f7f0df 100%);
+            border: 1px solid rgba(209, 176, 107, 0.45);
+            border-radius: 1.25rem;
+            padding: 1.5rem;
+            box-shadow: 0 18px 36px rgba(7, 30, 72, 0.10);
+        }
+        .lpg-section-title {
+            color: var(--theme-navy);
+            font-weight: 800;
+        }
+        .lpg-section-subtitle {
+            color: #6c5a43;
+            line-height: 1.55;
+        }
+        .lpg-card {
+            height: 100%;
+            background: #fff;
+            border: 1px solid #ffe0b8;
+            border-radius: 1rem;
+            padding: 1rem;
+            box-shadow: 0 10px 22px rgba(122, 61, 0, 0.08);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+        .lpg-card:focus-within,
+        .lpg-card:hover {
+            transform: translateY(-2px);
+            border-color: #f59f00;
+            box-shadow: 0 14px 28px rgba(245, 159, 0, 0.16);
+        }
+        .lpg-card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        .lpg-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: rgba(209, 176, 107, 0.18);
+            color: var(--theme-navy);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex: 0 0 auto;
+        }
+        .lpg-size-icon.is-small {
+            background: #e7f1ff;
+            color: #1557a6;
+        }
+        .lpg-size-icon.is-medium {
+            background: #fff3cd;
+            color: #b35c00;
+        }
+        .lpg-size-icon.is-large {
+            background: #fde2e2;
+            color: #a61e1e;
+        }
+        .lpg-card-title {
+            margin: 0;
+            color: #0d2a57;
+            font-weight: 800;
+        }
+        .lpg-card-note {
+            color: #6c757d;
+            font-size: 0.86rem;
+        }
+        .lpg-quantity-input {
+            font-size: 1.2rem;
+            font-weight: 800;
+            text-align: center;
+            border-color: #f1b763;
+        }
+        .lpg-card-total {
+            background: #fff;
+            border: 1px dashed rgba(7, 30, 72, 0.25);
+            border-radius: 0.8rem;
+            padding: 0.65rem 0.8rem;
+            color: var(--theme-navy);
+            font-weight: 700;
+        }
+        .lpg-total-panel {
+            background: linear-gradient(135deg, var(--theme-navy) 0%, var(--theme-navy-soft) 100%);
+            border-radius: 1.2rem;
+            color: #fff;
+            padding: 1.25rem;
+            box-shadow: 0 18px 30px rgba(7, 30, 72, 0.2);
+        }
+        .lpg-total-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 0.25rem;
+        }
+        .lpg-total-value {
+            font-size: clamp(2rem, 5vw, 3.25rem);
+            line-height: 1;
+            font-weight: 900;
+            letter-spacing: -0.03em;
+        }
+        .lpg-total-formula {
+            color: rgba(255, 255, 255, 0.82);
+            font-size: 0.92rem;
+            margin-top: 0.6rem;
+        }
+        .lpg-helper-box {
+            background: #fffdf5;
+            border: 1px solid rgba(209, 176, 107, 0.34);
+            border-radius: 1rem;
+            padding: 1rem;
+            color: #4d3b15;
+        }
+        .sppg-data-panel {
+            background: linear-gradient(135deg, #fffdf7 0%, #fff 58%, #f7f0df 100%);
+            border: 1px solid rgba(209, 176, 107, 0.38);
+            border-radius: 1.25rem;
+            padding: 1.5rem;
+            box-shadow: 0 18px 36px rgba(7, 30, 72, 0.1);
+        }
+        .sppg-info-card {
+            height: 100%;
+            background: #fff;
+            border: 1px solid rgba(7, 30, 72, 0.12);
+            border-radius: 1rem;
+            padding: 1rem;
+            box-shadow: 0 10px 22px rgba(13, 42, 87, 0.07);
+        }
+        .sppg-info-card.is-wide {
+            min-height: 100%;
+        }
+        .sppg-info-card .form-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #123a78;
+            font-weight: 800;
+            margin-bottom: 0.6rem;
+        }
+        .sppg-info-card .form-control:disabled {
+            background-color: #f8fbff;
+            border-color: #c8d9f8;
+            color: #0d2a57;
+            opacity: 1;
+            font-weight: 600;
+        }
+        .availability-panel {
+            background: linear-gradient(135deg, #fffdf7 0%, #fff 62%, #f7f0df 100%);
+            border: 1px solid rgba(209, 176, 107, 0.38);
+            border-radius: 1.25rem;
+            padding: 1.5rem;
+            box-shadow: 0 18px 36px rgba(7, 30, 72, 0.1);
+        }
+        .availability-option {
+            position: relative;
+            height: 100%;
+            padding: 0 !important;
+        }
+        .availability-option .form-check-input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .availability-option .form-check-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.9rem;
+            height: 100%;
+            min-height: 118px;
+            padding: 1.1rem;
+            border: 2px solid rgba(7, 30, 72, 0.12);
+            border-radius: 1rem;
+            background: #fff;
+            cursor: pointer;
+            box-shadow: 0 10px 22px rgba(13, 42, 87, 0.07);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+        }
+        .availability-option .form-check-label:hover {
+            transform: translateY(-2px);
+            border-color: var(--theme-gold);
+            box-shadow: 0 14px 28px rgba(7, 30, 72, 0.14);
+        }
+        .availability-option .form-check-input:checked + .form-check-label {
+            border-color: var(--theme-navy);
+            background: #fffdf5;
+            box-shadow: 0 14px 28px rgba(7, 30, 72, 0.14);
+        }
+        .availability-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+            font-size: 1.15rem;
+        }
+        .availability-icon.is-warning {
+            background: rgba(209, 176, 107, 0.18);
+            color: var(--theme-navy);
+        }
+        .availability-icon.is-safe {
+            background: rgba(7, 30, 72, 0.12);
+            color: var(--theme-navy);
+        }
+        .availability-title {
+            display: block;
+            color: var(--theme-navy);
+            font-weight: 800;
+            margin-bottom: 0.25rem;
+        }
+        .availability-note {
+            display: block;
+            color: #55637f;
+            font-size: 0.92rem;
+            line-height: 1.45;
+        }
         @media (max-width: 767.98px) {
             .school-summary-grid {
                 display: grid;
@@ -486,6 +832,15 @@
             .perpustakaan-grid {
                 display: block;
             }
+            .lpg-usage-panel {
+                padding: 1rem;
+            }
+            .sppg-data-panel {
+                padding: 1rem;
+            }
+            .availability-panel {
+                padding: 1rem;
+            }
         }
     </style>
 </head>
@@ -494,9 +849,11 @@
     <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
         <div class="container">
             <a class="navbar-brand" href="#">
-                <div class="d-flex flex-column lh-sm">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="d-flex flex-column lh-sm">
                     <span>Dinas Pendidikan Kabupaten Ciamis</span>
-                    <span>Bidang Pembinaan Sekolah Dasar dan<span class="navbar-brand-mobile-break"></span>Sekolah Menengah Pertama</span>
+                    <span>Bidang Pembinaan Sekolah Dasar</span>
+                    </div>
                 </div>
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
@@ -522,281 +879,162 @@
         <div id="formulir">
             <header class="header-banner text-white p-5">
                 <div class="container">
-                    <h1 class="h4 fw-bold">Pusat Data Perpustakaan (PUSTAKA)<br>pada Satuan Pendidikan Jenjang Sekolah Dasar dan Sekolah Menengah Pertama</h1>
+                    <h1 class="h4 fw-bold">Pendataan Kelulusan Kelas 6 Jenjang SD Tahun 2026</h1>
                 </div>
             </header>
             <main class="container my-5">
-                <div class="card">
-                    <div class="card-body p-4">
-                        <div class="form-content-wrapper">
+                <div class="form-content-wrapper">
                         <form id="schoolForm">
-                            <!-- Input hidden untuk total data perpustakaan -->
+                            <!-- Input hidden untuk kompatibilitas data lama -->
                             <input type="hidden" id="fTotal" value="0">
 
                             <!-- ── STEP 1: Data Sekolah ── -->
                             <div class="step-panel" id="panel-step-1">
                                 <h5 class="mb-3 border-bottom pb-2">1. Data Sekolah</h5>
-                                <div class="school-search-panel">
-                                    <div class="school-search-panel-inner">
-                                        <label for="npsn" class="form-label d-block school-search-title">Cari NPSN / Nama Sekolah</label>
-                                        <div class="school-search-subtitle">Mulai ketik NPSN atau nama sekolah, lalu pilih hasil yang muncul untuk mengisi data sekolah secara otomatis.</div>
-                                        <div class="school-search-input-wrap">
-                                            <input type="text" class="form-control" id="npsn" name="npsn" required autocomplete="off" placeholder="Contoh : 12345678 atau SDN 1 Galuh">
-                                            <div id="school-suggestions" class="list-group position-absolute top-100 start-0 w-100 d-none overflow-auto" style="z-index: 20; max-height: 320px;"></div>
+                                <div class="sppg-data-panel">
+                                    <div class="d-flex align-items-start gap-3 mb-4">
+                                        <div class="lpg-icon"><i class="fas fa-building"></i></div>
+                                        <div>
+                                            <h5 class="lpg-section-title mb-1">Pilih dan Periksa Data Sekolah</h5>
+                                            <p class="lpg-section-subtitle mb-0">Cari nama atau NPSN Sekolah terlebih dahulu. Setelah dipilih, data sekolah akan terisi otomatis untuk memastikan pendataan kelulusan masuk ke Sekolah yang benar.</p>
                                         </div>
-                                        <div id="npsn-feedback" class="form-text"></div>
                                     </div>
-                                </div>
-                                <div class="mb-3">
-                                    <label for="npsnTerpilih" class="form-label fw-semibold">NPSN</label>
-                                    <input type="text" class="form-control" id="npsnTerpilih" name="npsnTerpilih" required disabled>
-                                </div>
-                                <div class="mb-3">
-                                    <label for="namaSekolah" class="form-label fw-semibold">Nama Sekolah</label>
-                                    <input type="text" class="form-control" id="namaSekolah" name="namaSekolah" required disabled>
-                                </div>
-                                <div class="mb-3">
-                                    <label for="bentukPendidikan" class="form-label fw-semibold">Bentuk Pendidikan</label>
-                                    <input type="text" class="form-control" id="bentukPendidikan" name="bentukPendidikan" disabled>
-                                </div>
-                                <div class="mb-4">
-                                    <label for="kecamatan" class="form-label fw-semibold">Kecamatan</label>
-                                    <input type="text" class="form-control" id="kecamatan" name="kecamatan" required disabled>
-                                </div>
-                                <div class="mb-4">
-                                    <label for="alamat" class="form-label fw-semibold">Alamat</label>
-                                    <textarea class="form-control" id="alamat" name="alamat" rows="3" disabled required></textarea>
-                                </div>
-                                <div class="mb-3">
-                                    <label for="jumlah_guru_dan_tenaga_kependidikan" class="form-label fw-semibold">Jumlah Guru dan Tenaga Kependidikan</label>
-                                    <input type="text" class="form-control" id="jumlah_guru_dan_tenaga_kependidikan" name="jumlah_guru_dan_tenaga_kependidikan" disabled required>
-                                </div>
-                                <div class="mb-3">
-                                    <label for="jumlah_siswa" class="form-label fw-semibold">Jumlah Siswa</label>
-                                    <input type="text" class="form-control" id="jumlah_siswa" name="jumlah_siswa" disabled required>
+                                    <div class="school-search-panel mb-4">
+                                        <div class="school-search-panel-inner">
+                                            <div id="school-loading-overlay" class="school-loading-overlay" aria-hidden="true">
+                                                <div class="school-loading-card">
+                                                    <i class="fas fa-spinner fa-spin"></i>
+                                                    <div class="fw-semibold">Mencari data sekolah</div>
+                                                    <small class="text-muted text-center">Mohon tunggu, data sedang dimuat.</small>
+                                                </div>
+                                            </div>
+                                            <label for="npsn" class="form-label d-block school-search-title">Cari NPSN atau Nama Sekolah</label>
+                                            <div class="school-search-subtitle">Mulai ketik nama atau NPSN Sekolah, lalu pilih hasil yang muncul dari daftar.</div>
+                                            <div class="school-search-input-wrap">
+                                                <input type="text" class="form-control" id="npsn" name="npsn" required autocomplete="off" placeholder="Contoh : Sekolah Ciamis 1">
+                                                <div id="school-suggestions" class="list-group position-absolute top-100 start-0 w-100 d-none overflow-auto" style="z-index: 20; max-height: 320px;"></div>
+                                            </div>
+                                            <div id="npsn-feedback" class="form-text"></div>
+                                        </div>
+                                    </div>
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <div class="sppg-info-card">
+                                                <label for="namaSekolah" class="form-label"><i class="fas fa-building"></i>Nama Sekolah</label>
+                                                <input type="text" class="form-control" id="namaSekolah" name="namaSekolah" required disabled>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="sppg-info-card">
+                                                <label for="bentukPendidikan" class="form-label"><i class="fas fa-id-card"></i>NPSN</label>
+                                                <input type="text" class="form-control" id="bentukPendidikan" name="bentukPendidikan" disabled>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="sppg-info-card">
+                                                <label for="kecamatan" class="form-label"><i class="fas fa-map-location-dot"></i>Kecamatan</label>
+                                                <input type="text" class="form-control" id="kecamatan" name="kecamatan" required disabled>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="sppg-info-card is-wide">
+                                                <label for="alamat" class="form-label"><i class="fas fa-info-circle"></i>Status Sekolah</label>
+                                                <input type="text" class="form-control" id="alamat" name="alamat" disabled required>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
-                            <!-- ── STEP 2: Data Perpustakaan ── -->
+                            <!-- ── STEP 2: Data Kelulusan ── -->
                             <div class="step-panel" id="panel-step-2">
                                 <div class="mb-3 border-bottom pb-2">
-                                    <h5 class="mb-0">2. Data Perpustakaan</h5>
+                                    <h5 class="mb-0">2. Data Kelulusan</h5>
                                 </div>
-                                <div class="ketersediaan-panel">
-                                    <div class="ketersediaan-panel-inner">
-                                    <label class="form-label d-block ketersediaan-title">Ketersediaan Perpustakaan</label>
-                                    <div class="ketersediaan-subtitle">Tentukan terlebih dahulu apakah satuan pendidikan memiliki perpustakaan sebelum mengisi data lanjutan.</div>
-                                    <div id="ketersediaan_perpustakaan_group">
-                                        <div class="form-check ketersediaan-option">
-                                            <input class="form-check-input" type="radio" name="ketersediaan_perpustakaan" id="ketersediaan_perpustakaan_ada" value="Ada" disabled required>
-                                            <label class="form-check-label" for="ketersediaan_perpustakaan_ada">Ada</label>
-                                        </div>
-                                        <div class="form-check ketersediaan-option">
-                                            <input class="form-check-input" type="radio" name="ketersediaan_perpustakaan" id="ketersediaan_perpustakaan_tidak" value="Tidak" disabled required>
-                                            <label class="form-check-label" for="ketersediaan_perpustakaan_tidak">Tidak</label>
+                                <div class="lpg-usage-panel">
+                                    <div class="d-flex align-items-start gap-3 mb-4">
+                                        <div class="lpg-icon"><i class="fas fa-graduation-cap"></i></div>
+                                        <div>
+                                            <h5 class="lpg-section-title mb-1">Data Kelulusan Siswa</h5>
+                                            <p class="lpg-section-subtitle mb-0">Isi jumlah siswa yang lulus pada kolom yang tersedia. Jumlah Peserta Didik ditampilkan otomatis dari Manajemen Ijazah</p>
                                         </div>
                                     </div>
+                                    <div class="row g-4 align-items-stretch">
+                                        <div class="col-lg-9">
+                                            <div class="row g-3 h-100">
+                                                <div class="col-md-4">
+                                                    <div class="lpg-card">
+                                                        <div class="lpg-card-header">
+                                                            <div class="lpg-icon lpg-size-icon is-small"><i class="fas fa-users"></i></div>
+                                                            <div>
+                                                                <h6 class="lpg-card-title">Peserta Didik</h6>
+                                                                <div class="lpg-card-note">Total Siswa Kelas 6</div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="mb-2 text-center text-muted small fw-semibold">Jumlah peserta didik</div>
+                                                        <input type="number" min="0" step="1" inputmode="numeric" class="form-control lpg-quantity-input" id="jumlah_peserta_didik" name="jumlah_peserta_didik" readonly disabled>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <div class="lpg-card">
+                                                        <div class="lpg-card-header">
+                                                            <div class="lpg-icon lpg-size-icon is-medium"><i class="fas fa-user-graduate"></i></div>
+                                                            <div>
+                                                                <h6 class="lpg-card-title">Siswa Lulus</h6>
+                                                                <div class="lpg-card-note">Jumlah yang lulus</div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="mb-2 text-center text-muted small fw-semibold">Jumlah siswa lulus</div>
+                                                        <input type="number" min="0" step="1" inputmode="numeric" class="form-control lpg-quantity-input" id="jumlah_peserta_lulus" name="jumlah_peserta_lulus" required disabled>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <div class="lpg-card bg-light">
+                                                        <div class="lpg-card-header">
+                                                            <div class="lpg-icon lpg-size-icon is-large"><i class="fas fa-user-times"></i></div>
+                                                            <div>
+                                                                <h6 class="lpg-card-title">Tidak Lulus</h6>
+                                                                <div class="lpg-card-note">Otomatis dihitung</div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="mb-2 text-center text-muted small fw-semibold">Siswa tidak lulus</div>
+                                                        <input type="number" class="form-control lpg-quantity-input text-danger" id="jumlah_peserta_tidak_lulus" readonly disabled>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-3">
+                                            <div class="lpg-total-panel d-flex flex-column justify-content-center h-100">
+                                                <div class="lpg-total-label">Total Siswa Lulus</div>
+                                                <div class="d-flex align-items-baseline gap-1">
+                                                    <span class="lpg-total-value" id="jumlah_peserta_lulus_display">0</span>
+                                                    <span class="fs-5 fw-semibold text-white-50">siswa</span>
+                                                </div>
+                                                <div class="lpg-total-formula mt-2" id="persentase_kelulusan_display">Persentase: 0%</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="lpg-helper-box mt-4">
+                                        <div class="d-flex align-items-start gap-2">
+                                            <i class="fas fa-info-circle mt-1" style="color: #b38822;"></i>
+                                            <div>
+                                                <strong class="d-block mb-1">Cara pengisian</strong>
+                                                Sekolah hanya perlu mengisi "Jumlah siswa lulus", jumlah peserta didik kelas 6 diambil secara otomatis dari Manajemen Ijazah, kemudian jumlah siswa yang tidak lulus dan Total Siswa Lulus akan terisi secara otomatis.<br><br>
+                                                <strong>Contoh:</strong> Jika jumlah peserta didik ada 30 siswa dan yang lulus 28 siswa, maka cukup isi <strong>28</strong> pada kolom "Siswa Lulus". Kolom "Tidak Lulus" akan otomatis terisi 2 dan persentase akan dihitung oleh sistem.
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
-                                <div id="perpustakaan-dependent-sections" class="d-none">
-                                <div id="perpustakaan-fields-container" class="perpustakaan-grid">
-                                    <div class="mb-3">
-                                        <label for="jenis_perpustakaan" class="form-label fw-semibold">Jenis Perpustakaan</label>
-                                            <select class="form-select" id="jenis_perpustakaan" name="jenis_perpustakaan" required>
-                                            <option value=""></option>
-                                            <option value="PERPUSTAKAAN SEKOLAH">PERPUSTAKAAN SEKOLAH</option>
-                                            <option value="PERPUSTAKAAN UMUM (Kec/Desa/Kel/TBM)">PERPUSTAKAAN UMUM (Kec/Desa/Kel/TBM)</option>
-                                            <option value="PERPUSTAKAAN UMUM (OPD/Kec/Desa/Kel/TBM)">PERPUSTAKAAN UMUM (OPD/Kec/Desa/Kel/TBM)</option>
-                                        </select>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="sub_jenis_perpustakaan" class="form-label fw-semibold">Sub Jenis Perpustakaan</label>
-                                            <select class="form-select" id="sub_jenis_perpustakaan" name="sub_jenis_perpustakaan" required>
-                                            <option value=""></option>
-                                            <option value="PERPUSTAKAAN SD (NEGERI MAUPUN SWASTA)">PERPUSTAKAAN SD (NEGERI MAUPUN SWASTA)</option>
-                                            <option value="PERPUSTAKAAN SMP (NEGERI MAUPUN SWASTA)">PERPUSTAKAAN SMP (NEGERI MAUPUN SWASTA)</option>
-                                            <option value="PERPUSTAKAAN TBM/RUMAH BACA/PENAMAAN LAINNYA">PERPUSTAKAAN TBM/RUMAH BACA/PENAMAAN LAINNYA</option>
-                                            <option value="PERPUSTAKAAN KECAMATAN/DESA/KELURAHAN">PERPUSTAKAAN KECAMATAN/DESA/KELURAHAN</option>
-                                        </select>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="jumlah_karyawan" class="form-label fw-semibold">Jumlah Karyawan</label>
-                                        <input type="text" class="form-control" id="jumlah_karyawan" name="jumlah_karyawan" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="nomor_pokok_perpustakaan_npp" class="form-label fw-semibold">Nomor Pokok Perpustakaan (NPP)</label>
-                                        <input type="text" class="form-control" id="nomor_pokok_perpustakaan_npp" name="nomor_pokok_perpustakaan_npp" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="nama_perpustakaan" class="form-label fw-semibold">Nama Perpustakaan</label>
-                                        <input type="text" class="form-control" id="nama_perpustakaan" name="nama_perpustakaan" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="jumlah_judul_koleksi_tercetak" class="form-label fw-semibold">Jumlah Judul Koleksi Tercetak</label>
-                                        <input type="text" class="form-control" id="jumlah_judul_koleksi_tercetak" name="jumlah_judul_koleksi_tercetak" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="jumlah_eksemplar_koleksi_tercetak" class="form-label fw-semibold">Jumlah Eksemplar Koleksi Tercetak</label>
-                                        <input type="text" class="form-control" id="jumlah_eksemplar_koleksi_tercetak" name="jumlah_eksemplar_koleksi_tercetak" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="jumlah_judul_koleksi_digital" class="form-label fw-semibold">Jumlah Judul Koleksi Digital</label>
-                                        <input type="text" class="form-control" id="jumlah_judul_koleksi_digital" name="jumlah_judul_koleksi_digital" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="jumlah_eksemplar_koleksi_digital" class="form-label fw-semibold">Jumlah Eksemplar Koleksi Digital</label>
-                                        <input type="text" class="form-control" id="jumlah_eksemplar_koleksi_digital" name="jumlah_eksemplar_koleksi_digital" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="penambahan_jumlah_judul_koleksi_tercetak_dalam_1_tahun_terakhir" class="form-label fw-semibold">Penambahan Jumlah Judul Koleksi Tercetak dalam 1 Tahun Terakhir</label>
-                                        <input type="text" class="form-control" id="penambahan_jumlah_judul_koleksi_tercetak_dalam_1_tahun_terakhir" name="penambahan_jumlah_judul_koleksi_tercetak_dalam_1_tahun_terakhir" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="penambahan_jumlah_eksemplar_koleksi_tercetak_dalam_1_tahun_terakhir" class="form-label fw-semibold">Penambahan Jumlah Eksemplar Koleksi Tercetak dalam 1 Tahun Terakhir</label>
-                                        <input type="text" class="form-control" id="penambahan_jumlah_eksemplar_koleksi_tercetak_dalam_1_tahun_terakhir" name="penambahan_jumlah_eksemplar_koleksi_tercetak_dalam_1_tahun_terakhir" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="penambahan_jumlah_judul_koleksi_digital_dalam_1_tahun_terakhir" class="form-label fw-semibold">Penambahan Jumlah Judul Koleksi Digital dalam 1 Tahun Terakhir</label>
-                                        <input type="text" class="form-control" id="penambahan_jumlah_judul_koleksi_digital_dalam_1_tahun_terakhir" name="penambahan_jumlah_judul_koleksi_digital_dalam_1_tahun_terakhir" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="penambahan_jumlah_eksemplar_koleksi_digital_dalam_1_tahun_terakhir" class="form-label fw-semibold">Penambahan Jumlah Eksemplar Koleksi Digital dalam 1 Tahun Terakhir</label>
-                                        <input type="text" class="form-control" id="penambahan_jumlah_eksemplar_koleksi_digital_dalam_1_tahun_terakhir" name="penambahan_jumlah_eksemplar_koleksi_digital_dalam_1_tahun_terakhir" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="jumlah_anggaran_pengembangan_koleksi_tercetak_dan_digital_dalam_1_tahun_terakhir_yang_berasal_dari_dana_bos" class="form-label fw-semibold">Jumlah Anggaran Pengembangan Koleksi Tercetak dan Digital Dalam 1 Tahun Terakhir yang Berasal dari Dana BOS</label>
-                                        <input type="text" class="form-control" id="jumlah_anggaran_pengembangan_koleksi_tercetak_dan_digital_dalam_1_tahun_terakhir_yang_berasal_dari_dana_bos" name="jumlah_anggaran_pengembangan_koleksi_tercetak_dan_digital_dalam_1_tahun_terakhir_yang_berasal_dari_dana_bos" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="jumlah_anggaran_pengembangan_koleksi_tercetak_dan_digital_dalam_1_tahun_terakhir_yang_berasal_dari_dana_non_bos" class="form-label fw-semibold">Jumlah Anggaran Pengembangan Koleksi Tercetak dan Digital dalam 1 Tahun Terakhir yang Berasal dari Dana Non BOS</label>
-                                        <input type="text" class="form-control" id="jumlah_anggaran_pengembangan_koleksi_tercetak_dan_digital_dalam_1_tahun_terakhir_yang_berasal_dari_dana_non_bos" name="jumlah_anggaran_pengembangan_koleksi_tercetak_dan_digital_dalam_1_tahun_terakhir_yang_berasal_dari_dana_non_bos" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="jumlah_anggaran_pengembangan_koleksi_tercetak_dan_digital_dalam_1_tahun_terakhir" class="form-label fw-semibold">Jumlah Anggaran Pengembangan Koleksi Tercetak dan Digital dalam 1 Tahun Terakhir</label>
-                                        <input type="text" class="form-control" id="jumlah_anggaran_pengembangan_koleksi_tercetak_dan_digital_dalam_1_tahun_terakhir" name="jumlah_anggaran_pengembangan_koleksi_tercetak_dan_digital_dalam_1_tahun_terakhir" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="jumlah_tenaga_perpustakaan_memiliki_kualifikasi_pendidikan_ilmu_perpustakaan_orang" class="form-label fw-semibold">Jumlah Tenaga Perpustakaan Memiliki Kualifikasi Pendidikan Ilmu Perpustakaan (Orang)</label>
-                                        <input type="text" class="form-control" id="jumlah_tenaga_perpustakaan_memiliki_kualifikasi_pendidikan_ilmu_perpustakaan_orang" name="jumlah_tenaga_perpustakaan_memiliki_kualifikasi_pendidikan_ilmu_perpustakaan_orang" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="jumlah_tenaga_perpustakaan_tidak_memiliki_kualifikasi_pendidikan_ilmu_perpustakaan_orang" class="form-label fw-semibold">Jumlah Tenaga Perpustakaan Tidak Memiliki Kualifikasi Pendidikan Ilmu Perpustakaan (Orang)</label>
-                                        <input type="text" class="form-control" id="jumlah_tenaga_perpustakaan_tidak_memiliki_kualifikasi_pendidikan_ilmu_perpustakaan_orang" name="jumlah_tenaga_perpustakaan_tidak_memiliki_kualifikasi_pendidikan_ilmu_perpustakaan_orang" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="jumlah_tenaga_perpustakaan_yang_mengikuti_kegiatan_pengembangan_keprofesian_berkelanjutan_pkb_di_bidang_perpustakaan_dalam_1_tahun_terakhir_orang" class="form-label fw-semibold">Jumlah Tenaga Perpustakaan yang Mengikuti Kegiatan Pengembangan Keprofesian Berkelanjutan (PKB) di Bidang Perpustakaan dalam 1 Tahun Terakhir (Orang)</label>
-                                        <input type="text" class="form-control" id="jumlah_tenaga_perpustakaan_yang_mengikuti_kegiatan_pengembangan_keprofesian_berkelanjutan_pkb_di_bidang_perpustakaan_dalam_1_tahun_terakhir_orang" name="jumlah_tenaga_perpustakaan_yang_mengikuti_kegiatan_pengembangan_keprofesian_berkelanjutan_pkb_di_bidang_perpustakaan_dalam_1_tahun_terakhir_orang" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="jumlah_anggaran_pengembangan_keprofesian_diklat_tenaga_perpustakaan_dalam_1_tahun_terakhir" class="form-label fw-semibold">Jumlah Anggaran Pengembangan Keprofesian (Diklat) Tenaga Perpustakaan dalam 1 Tahun Terakhir</label>
-                                        <input type="text" class="form-control" id="jumlah_anggaran_pengembangan_keprofesian_diklat_tenaga_perpustakaan_dalam_1_tahun_terakhir" name="jumlah_anggaran_pengembangan_keprofesian_diklat_tenaga_perpustakaan_dalam_1_tahun_terakhir" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="jumlah_peserta_kegiatan_penguatan_budaya_baca_dan_peningkatan_kecakapan_literasi_dalam_1_tahun_terakhir_orang" class="form-label fw-semibold">Jumlah Peserta Kegiatan Penguatan Budaya Baca dan Peningkatan Kecakapan Literasi dalam 1 Tahun Terakhir (Orang)</label>
-                                        <input type="text" class="form-control" id="jumlah_peserta_kegiatan_penguatan_budaya_baca_dan_peningkatan_kecakapan_literasi_dalam_1_tahun_terakhir_orang" name="jumlah_peserta_kegiatan_penguatan_budaya_baca_dan_peningkatan_kecakapan_literasi_dalam_1_tahun_terakhir_orang" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="jumlah_pemustaka_dari_satuan_pendidikan_atau_masyarakat_yang_memanfaatkan_perpustakaan_secara_luring_dan_atau_daring_dalam_1_tahun_terakhir_orang" class="form-label fw-semibold">Jumlah Pemustaka dari Satuan Pendidikan atau Masyarakat yang Memanfaatkan Perpustakaan Secara Luring dan/atau Daring dalam 1 Tahun Terakhir (Orang)</label>
-                                        <input type="text" class="form-control" id="jumlah_pemustaka_dari_satuan_pendidikan_atau_masyarakat_yang_memanfaatkan_perpustakaan_secara_luring_dan_atau_daring_dalam_1_tahun_terakhir_orang" name="jumlah_pemustaka_dari_satuan_pendidikan_atau_masyarakat_yang_memanfaatkan_perpustakaan_secara_luring_dan_atau_daring_dalam_1_tahun_terakhir_orang" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="jumlah_pemustaka_yang_menggunakan_fasilitas_sarana_tik_di_perpustakaan_dalam_1_tahun_terakhir_orang" class="form-label fw-semibold">Jumlah Pemustaka yang Menggunakan Fasilitas Sarana TIK di Perpustakaan dalam 1 Tahun Terakhir (Orang)</label>
-                                        <input type="text" class="form-control" id="jumlah_pemustaka_yang_menggunakan_fasilitas_sarana_tik_di_perpustakaan_dalam_1_tahun_terakhir_orang" name="jumlah_pemustaka_yang_menggunakan_fasilitas_sarana_tik_di_perpustakaan_dalam_1_tahun_terakhir_orang" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="jumlah_judul_koleksi_tercetak_yang_dimanfaatkan_dalam_1_tahun_terakhir" class="form-label fw-semibold">Jumlah Judul Koleksi Tercetak Yang Dimanfaatkan Dalam 1 Tahun Terakhir</label>
-                                        <input type="text" class="form-control" id="jumlah_judul_koleksi_tercetak_yang_dimanfaatkan_dalam_1_tahun_terakhir" name="jumlah_judul_koleksi_tercetak_yang_dimanfaatkan_dalam_1_tahun_terakhir" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="jumlah_eksemplar_koleksi_tercetak_yang_dimanfaatkan_dalam_1_tahun_terakhir" class="form-label fw-semibold">Jumlah Eksemplar Koleksi Tercetak yang Dimanfaatkan dalam 1 Tahun Terakhir</label>
-                                        <input type="text" class="form-control" id="jumlah_eksemplar_koleksi_tercetak_yang_dimanfaatkan_dalam_1_tahun_terakhir" name="jumlah_eksemplar_koleksi_tercetak_yang_dimanfaatkan_dalam_1_tahun_terakhir" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="jumlah_judul_koleksi_digital_yang_dimanfaatkan_dalam_1_tahun_terakhir" class="form-label fw-semibold">Jumlah Judul Koleksi Digital yang Dimanfaatkan dalam 1 Tahun Terakhir</label>
-                                        <input type="text" class="form-control" id="jumlah_judul_koleksi_digital_yang_dimanfaatkan_dalam_1_tahun_terakhir" name="jumlah_judul_koleksi_digital_yang_dimanfaatkan_dalam_1_tahun_terakhir" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="jumlah_eksemplar_koleksi_digital_yang_dimanfaatkan_dalam_1_tahun_terakhir" class="form-label fw-semibold">Jumlah Eksemplar Koleksi Digital yang Dimanfaatkan dalam 1 Tahun Terakhir</label>
-                                        <input type="text" class="form-control" id="jumlah_eksemplar_koleksi_digital_yang_dimanfaatkan_dalam_1_tahun_terakhir" name="jumlah_eksemplar_koleksi_digital_yang_dimanfaatkan_dalam_1_tahun_terakhir" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="jumlah_kegiatan_penguatan_budaya_baca_dan_peningkatan_kecakapan_literasi_dalam_1_tahun_terakhir" class="form-label fw-semibold">Jumlah Kegiatan Penguatan Budaya Baca dan Peningkatan Kecakapan Literasi dalam 1 Tahun Terakhir</label>
-                                        <input type="text" class="form-control" id="jumlah_kegiatan_penguatan_budaya_baca_dan_peningkatan_kecakapan_literasi_dalam_1_tahun_terakhir" name="jumlah_kegiatan_penguatan_budaya_baca_dan_peningkatan_kecakapan_literasi_dalam_1_tahun_terakhir" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="jumlah_kolaborasi_kerja_sama_perpustakaan_dengan_pihak_eksternal_dalam_rangka_peningkatan_pelayanan_dan_pengembangan_perpustakaan_dalam_1_tahun_terakhir_kegiatan_kerja_sama" class="form-label fw-semibold">Jumlah Kolaborasi/Kerja Sama Perpustakaan dengan Pihak Eksternal dalam Rangka Peningkatan Pelayanan dan Pengembangan Perpustakaan dalam 1 Tahun Terakhir (Kegiatan Kerja Sama)</label>
-                                        <input type="text" class="form-control" id="jumlah_kolaborasi_kerja_sama_perpustakaan_dengan_pihak_eksternal_dalam_rangka_peningkatan_pelayanan_dan_pengembangan_perpustakaan_dalam_1_tahun_terakhir_kegiatan_kerja_sama" name="jumlah_kolaborasi_kerja_sama_perpustakaan_dengan_pihak_eksternal_dalam_rangka_peningkatan_pelayanan_dan_pengembangan_perpustakaan_dalam_1_tahun_terakhir_kegiatan_kerja_sama" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="jumlah_variasi_layanan_yang_tersedia_fisik_dan_digital" class="form-label fw-semibold">Jumlah Variasi Layanan yang Tersedia (Fisik Dan Digital)</label>
-                                        <input type="text" class="form-control" id="jumlah_variasi_layanan_yang_tersedia_fisik_dan_digital" name="jumlah_variasi_layanan_yang_tersedia_fisik_dan_digital" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="jumlah_kebijakan_dan_prosedur_pelayanan_perpustakaan_dokumen" class="form-label fw-semibold">Jumlah Kebijakan dan Prosedur Pelayanan Perpustakaan (Dokumen)</label>
-                                        <input type="text" class="form-control" id="jumlah_kebijakan_dan_prosedur_pelayanan_perpustakaan_dokumen" name="jumlah_kebijakan_dan_prosedur_pelayanan_perpustakaan_dokumen" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="jumlah_peraturan_daerah_kebijakan_tentang_perpustakaan" class="form-label fw-semibold">Jumlah Peraturan Daerah (Kebijakan) Tentang Perpustakaan</label>
-                                        <input type="text" class="form-control" id="jumlah_peraturan_daerah_kebijakan_tentang_perpustakaan" name="jumlah_peraturan_daerah_kebijakan_tentang_perpustakaan" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="jumlah_anggaran_untuk_peningkatan_pelayanan_dan_pengelolaan_perpustakaan_selama_1_tahun_terakhir" class="form-label fw-semibold">Jumlah Anggaran untuk Peningkatan Pelayanan dan Pengelolaan Perpustakaan Selama 1 Tahun Terakhir</label>
-                                        <input type="text" class="form-control" id="jumlah_anggaran_untuk_peningkatan_pelayanan_dan_pengelolaan_perpustakaan_selama_1_tahun_terakhir" name="jumlah_anggaran_untuk_peningkatan_pelayanan_dan_pengelolaan_perpustakaan_selama_1_tahun_terakhir" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="nama_lengkap_pengisi_kuesioner" class="form-label fw-semibold">Nama Lengkap Pengisi Kuesioner</label>
-                                        <input type="text" class="form-control" id="nama_lengkap_pengisi_kuesioner" name="nama_lengkap_pengisi_kuesioner" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="kontak_pengisi_kuesioner_whatsapp_aktif" class="form-label fw-semibold">Kontak Pengisi Kuesioner (Whatsapp Aktif)</label>
-                                        <input type="text" class="form-control" id="kontak_pengisi_kuesioner_whatsapp_aktif" name="kontak_pengisi_kuesioner_whatsapp_aktif" required>
+                                <div class="lpg-helper-box mt-4 mb-4">
+                                    <div class="d-flex align-items-start gap-2">
+                                        <input class="form-check-input flex-shrink-0 mt-1 ms-2" type="checkbox" id="pernyataan_kepsek" name="pernyataan_kepsek" required style="transform: scale(1.5);">
+                                        <label class="form-check-label ms-2" for="pernyataan_kepsek" style="font-size: 1rem; color: #4d3b15; line-height: 1.5; opacity: 1 !important;">
+                                            Dengan ini saya Kepala Sekolah <strong id="summary-nama-sekolah-pernyataan">...</strong> menyatakan bahwa data yang saya isikan adalah benar, akurat, dan dapat dipertanggungjawabkan.
+                                        </label>
                                     </div>
                                 </div>
-                                </div>
-                                <div id="kondisi-perpustakaan-section" class="d-none">
-                                <div class="mb-3 border-bottom pb-2 mt-4">
-                                    <h5 class="mb-0">3. Kondisi Perpustakaan</h5>
-                                </div>
-                                <div class="mb-3">
-                                    <label for="kondisi_ruang_perpustakaan" class="form-label fw-semibold">Kondisi Ruang Perpustakaan</label>
-                                        <select class="form-select" id="kondisi_ruang_perpustakaan" name="kondisi_ruang_perpustakaan" required>
-                                        <option value=""></option>
-                                        <option value="Ruang Perpus Baik">Ruang Perpus Baik</option>
-                                        <option value="Ruang Perpus Rusak Ringan">Ruang Perpus Rusak Ringan</option>
-                                        <option value="Ruang Perpus Rusak Sedang">Ruang Perpus Rusak Sedang</option>
-                                        <option value="Ruang Perpus Rusak Berat">Ruang Perpus Rusak Berat</option>
-                                        <option value="Ruang Perpus Rusak Total">Ruang Perpus Rusak Total</option>
-                                    </select>
-                                </div>
-                                <div class="mb-3">
-                                    <label for="jenis_bangunan" class="form-label fw-semibold">Jenis Bangunan yang digunakan saat ini?</label>
-                                        <select class="form-select" id="jenis_bangunan" name="jenis_bangunan" required>
-                                        <option value=""></option>
-                                        <option value="Gedung Permanen (khusus untuk perpustakaan)">Gedung Permanen (khusus untuk perpustakaan)</option>
-                                        <option value="Ruang Kelas yang dialihfungsikan">Ruang Kelas yang dialihfungsikan</option>
-                                        <option value="Ruang Guru/Kantor yang disekat">Ruang Guru/Kantor yang disekat</option>
-                                        <option value="Selasar/Lobby sekolah">Selasar/Lobby sekolah</option>
-                                        <option value="__lainnya__">Lainnya</option>
-                                    </select>
-                                </div>
-                                <div class="mb-3 d-none" id="jenis_bangunan_lainnya_wrapper">
-                                    <label for="jenis_bangunan_lainnya" class="form-label fw-semibold">Lainnya</label>
-                                        <input type="text" class="form-control" id="jenis_bangunan_lainnya" name="jenis_bangunan_lainnya">
-                                </div>
-                                <div class="mb-3">
-                                    <label for="status_penggunaan_ruang_perpustakaan" class="form-label fw-semibold">Bagaimana status penggunaan ruang perpustakaan saat ini?</label>
-                                        <select class="form-select" id="status_penggunaan_ruang_perpustakaan" name="status_penggunaan_ruang_perpustakaan" required>
-                                        <option value=""></option>
-                                        <option value="Aktif Digunakan">Aktif Digunakan</option>
-                                        <option value="Aktif dengan Fungsi Ganda">Aktif dengan Fungsi Ganda</option>
-                                        <option value="Tidak Digunakan (Kosong)">Tidak Digunakan (Kosong)</option>
-                                        <option value="Dialihfungsikan Total">Dialihfungsikan Total</option>
-                                        <option value="Rusak Berat">Rusak Berat</option>
-                                    </select>
-                                </div>
-                                </div>
-                                <div class="submit-button-wrap mt-4">
-                                    <button type="submit" class="btn btn-success btn-lg px-5 py-3" id="submit-button">
+                                <div class="submit-button-wrap">
+                                    <button type="submit" class="btn btn-success btn-lg px-5 py-3" id="submit-button" disabled>
                                         <i class="fas fa-save me-2"></i>Simpan Data
                                     </button>
                                 </div>
@@ -823,8 +1061,6 @@
                                 </div>
                             </div>
                         </form>
-                        </div>
-                    </div>
                 </div>
             </main>
         </div>
@@ -832,7 +1068,7 @@
         <div id="status" class="d-none">
             <header class="header-banner text-white p-5">
                 <div class="container">
-                    <h1 class="h4 fw-bold">Pusat Data Perpustakaan (PUSTAKA)<br>pada Satuan Pendidikan Jenjang Sekolah Dasar dan Sekolah Menengah Pertama</h1>
+                    <h1 class="h4 fw-bold">Pendataan Kelulusan Kelas 6 Jenjang SD Tahun 2026</h1>
                 </div>
             </header>
             <main class="container my-5">
@@ -840,18 +1076,12 @@
                     <div class="card-body p-4">
                         <div class="row mb-3">
                             <div class="col-md-4">
-                                <label for="filter-bentuk-pendidikan" class="form-label">Filter Bentuk Pendidikan:</label>
-                                <select id="filter-bentuk-pendidikan" class="form-select">
-                                    <option value="">Semua Bentuk Pendidikan</option>
-                                </select>
-                            </div>
-                            <div class="col-md-3">
                                 <label for="filter-kecamatan" class="form-label">Filter Kecamatan:</label>
                                 <select id="filter-kecamatan" class="form-select">
                                     <option value="">Semua Kecamatan</option>
                                 </select>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-md-4">
                                 <label for="filter-status" class="form-label">Filter Status:</label>
                                 <select id="filter-status" class="form-select">
                                     <option value="">Semua Status</option>
@@ -859,7 +1089,7 @@
                                     <option value="Belum Mengisi">Belum Mengisi</option>
                                 </select>
                             </div>
-                            <div class="col-md-2">
+                            <div class="col-md-4">
                                 <label class="form-label">&nbsp;</label>
                                 <button id="reset-filter" class="btn btn-secondary w-100">Reset Filter</button>
                             </div>
@@ -870,9 +1100,7 @@
                                 <thead>
                                     <tr>
                                         <th>No</th>
-                                        <th>NPSN</th>
                                         <th>Nama Sekolah</th>
-                                        <th>Bentuk Pendidikan</th>
                                         <th>Kecamatan</th>
                                         <th>Status</th>
                                     </tr>
@@ -887,11 +1115,11 @@
         <div id="statistik" class="d-none">
             <header class="header-banner text-white p-5">
                 <div class="container">
-                    <h1 class="h4 fw-bold">Pusat Data Perpustakaan (PUSTAKA)<br>pada Satuan Pendidikan Jenjang Sekolah Dasar dan Sekolah Menengah Pertama</h1>
+                    <h1 class="h4 fw-bold">Pendataan Kelulusan Kelas 6 Jenjang SD Tahun 2026</h1>
                 </div>
             </header>
             <main class="container my-5">
-                <div class="row g-4">
+                <div class="row g-4 mb-4">
                     <div class="col-md-6">
                         <div id="stat-card-sudah" class="card stat-card clickable h-100 shadow-sm">
                             <div class="card-body">
@@ -922,9 +1150,11 @@
                     </div>
                 </div>
 
+
+
                 <div class="card shadow-sm mt-4">
                     <div class="card-body">
-                        <h5 class="card-title" id="kabupaten-chart-title">Persentase Pengisian Data Perpustakaan</h5>
+                        <h5 class="card-title" id="kabupaten-chart-title">Persentase Pengisian Data LPG</h5>
                         <div class="progress" style="height: 30px;">
                             <div id="overall-progress" class="progress-bar bg-success" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
                         </div>
@@ -934,7 +1164,7 @@
 
                 <div class="card shadow-sm mt-4">
                     <div class="card-body">
-                        <h5 class="card-title" id="kecamatan-chart-title">Persentase Pengisian Data per Kecamatan</h5>
+                        <h5 class="card-title" id="kecamatan-chart-title">Total Penggunaan LPG per Kecamatan</h5>
                         <div style="position: relative; min-height: 500px;">
                             <canvas id="kecamatanChart"></canvas>
                         </div>
@@ -944,10 +1174,9 @@
         </div>
     </div>
     
-    <footer class="text-white text-center p-5 mt-auto" style="background-color: #215ca1;">
-        <div class="container">
-            <p class="mb-1">&copy; 2026 Dinas Pendidikan Kabupaten Ciamis.</p>
-            <p class="mb-0">Bidang Pembinaan Sekolah Dasar dan Sekolah Menengah Pertama.</p>
+    <footer class="site-footer text-center mt-auto" style="background-color: #b8833e; color: #fff; padding: 2.5rem 1rem 1.5rem; min-height: 110px;">
+        <div class="container d-flex justify-content-center align-items-center">
+            <p class="mb-0">&copy; 2026 Dinas Pendidikan Kab. Ciamis. All rights reserved. Bidang Pembinaan Sekolah Dasar</p>
         </div>
     </footer>
 
@@ -961,7 +1190,10 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     
     <script>
-      const API_URL = 'https://script.google.com/macros/s/AKfycbwyjJRSNi8agscKJqVhfRR0AkrM-oDefHxONJHJJBQz0XZ0ssYjp7E9T8LsXSHJ3sl74g/exec';
+      // --- KONFIGURASI API ---
+      const API_URL = 'https://script.google.com/macros/s/AKfycbxRXOm-_Kxs3YtYshWyPKg6fWH6Q_LjXIe861XYKbHuPnxwZ3OhxHgUeXs3yqBvYcXI4w/exec';
+
+      const INITIAL_SPPG_DATA = [];
 
       let foundSchoolData = null;
       let debounceTimeout;
@@ -970,6 +1202,80 @@
       let allStatsData = null;
       let aparCounter = 0;
       let tidakPunyaApar = false;
+      let currentSchoolDetail = null;
+      let isEditMode = false;
+      let isSchoolDetailLoading = false;
+      let lulusExceedsAlertShown = false;
+
+      function apiGet(params) {
+        if (window.google?.script?.run) {
+          return new Promise((resolve, reject) => {
+            const action = String(params?.action || '').toLowerCase();
+            let settled = false;
+            const timeout = window.setTimeout(() => {
+              finish(reject, new Error('Request timeout'));
+            }, 30000);
+
+            function finish(callback, value) {
+              if (settled) return;
+              settled = true;
+              window.clearTimeout(timeout);
+              callback(value);
+            }
+
+            const runner = google.script.run
+              .withSuccessHandler(data => finish(resolve, data))
+              .withFailureHandler(err => finish(reject, new Error(err?.message || 'Gagal memuat data dari Apps Script.')));
+
+            if (action === 'carisekolahlist') {
+              runner.cariSekolahList(params.q || '');
+            } else if (action === 'carisekolah') {
+              runner.cariSekolahByNPSN(params.npsn || '');
+            } else if (action === 'rekap') {
+              runner.getRekapData();
+            } else {
+              finish(reject, new Error('Action API tidak dikenali.'));
+            }
+          });
+        }
+
+        return new Promise((resolve, reject) => {
+          const callbackName = `pustakaJsonp_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+          const script = document.createElement('script');
+          const timeout = window.setTimeout(() => {
+            cleanup();
+            reject(new Error('Request timeout'));
+          }, 30000);
+
+          function cleanup() {
+            window.clearTimeout(timeout);
+            delete window[callbackName];
+            if (script.parentNode) script.parentNode.removeChild(script);
+          }
+
+          window[callbackName] = data => {
+            cleanup();
+            resolve(data);
+          };
+
+          const query = new URLSearchParams(Object.assign({}, params, { callback: callbackName }));
+          script.src = `${API_URL}?${query.toString()}`;
+          script.async = true;
+          script.onerror = () => {
+            cleanup();
+            reject(new Error('Gagal memuat data dari Apps Script.'));
+          };
+          script.onload = () => {
+            window.setTimeout(() => {
+              if (window[callbackName]) {
+                cleanup();
+                reject(new Error('Response dari server bukan JSONP (Mungkin Anda mengetes lokal atau URL API salah).'));
+              }
+            }, 100);
+          };
+          document.head.appendChild(script);
+        });
+      }
 
       function isTanggalLewat(tanggalString) {
         if (!tanggalString) return false;
@@ -1138,9 +1444,10 @@
       const btnBatalTidakPunya = document.getElementById('btn-batal-tidak-punya');
       const statCardSudah = document.getElementById('stat-card-sudah');
       const statCardBelum = document.getElementById('stat-card-belum');
+      const statCardSiswa = document.getElementById('stat-card-siswa');
+      const statCardLulus = document.getElementById('stat-card-lulus');
+      const statCardTidakLulus = document.getElementById('stat-card-tidak-lulus');
       const jenisBangunanSelect = document.getElementById('jenis_bangunan');
-      const radioPerpustakaanAda = document.getElementById('ketersediaan_perpustakaan_ada');
-      const radioPerpustakaanTidak = document.getElementById('ketersediaan_perpustakaan_tidak');
 
       if (btnTambahApar) btnTambahApar.addEventListener('click', tambahApar);
 
@@ -1185,9 +1492,10 @@
 
       const npsnField = document.getElementById('npsn');
       const schoolSuggestions = document.getElementById('school-suggestions');
+      const schoolLoadingOverlay = document.getElementById('school-loading-overlay');
       const submitButton = document.getElementById('submit-button');
       const schoolForm = document.getElementById('schoolForm');
-      let allSchools = [];
+      let allSchools = Array.isArray(INITIAL_SPPG_DATA) ? INITIAL_SPPG_DATA : [];
 
       if ('scrollRestoration' in history) {
         history.scrollRestoration = 'manual';
@@ -1205,11 +1513,9 @@
 
       function setSchoolDependentFieldsDisabled(disabled) {
         const schoolDependentFields = [
-          document.getElementById('alamat'),
           document.getElementById('jumlah_guru_dan_tenaga_kependidikan'),
           document.getElementById('jumlah_siswa'),
-          document.getElementById('ketersediaan_perpustakaan_ada'),
-          document.getElementById('ketersediaan_perpustakaan_tidak')
+          document.getElementById('jumlah_peserta_lulus')
         ];
 
         schoolDependentFields.forEach(field => {
@@ -1217,23 +1523,132 @@
         });
 
         if (disabled) {
-          const radioAda = document.getElementById('ketersediaan_perpustakaan_ada');
-          const radioTidak = document.getElementById('ketersediaan_perpustakaan_tidak');
-          if (radioAda) radioAda.checked = false;
-          if (radioTidak) radioTidak.checked = false;
-          applyKetersediaanPerpustakaanState('');
+          // Fields disabled
+        }
+      }
+
+      function setSchoolDetailLoading(isLoading, message) {
+        isSchoolDetailLoading = isLoading;
+        npsnField.disabled = isLoading;
+        submitButton.disabled = isLoading;
+
+        if (isLoading) {
+          schoolSuggestions.classList.add('d-none');
+          setSchoolSearchFeedback(message || 'Memuat data Sekolah...', 'text-primary');
+          Swal.fire({
+            title: 'Mencari data Sekolah',
+            html: 'Mohon tunggu, data sedang dimuat.',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            showConfirmButton: false,
+            didOpen: () => Swal.showLoading()
+          });
+          submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Memuat...';
+          return;
+        }
+
+        Swal.close();
+        updateSubmitButtonState();
+        submitButton.innerHTML = isEditMode
+          ? '<i class="fas fa-save me-2"></i>Update Data'
+          : '<i class="fas fa-save me-2"></i>Simpan Data';
+      }
+
+      function findFormFieldValueByKey(fields, key) {
+        if (!Array.isArray(fields)) return '';
+        const found = fields.find(field => field && field.key === key);
+        return found ? String(found.value || '') : '';
+      }
+
+      function hasExistingLpgData(sekolah) {
+        return sekolah && sekolah.jumlahPesertaLulus !== undefined && sekolah.jumlahPesertaLulus !== null && sekolah.jumlahPesertaLulus !== '';
+      }
+
+      function applyExistingSchoolData(sekolah) {
+        currentSchoolDetail = sekolah;
+        foundSchoolData = sekolah;
+
+        const npsnTerpilihInput = document.getElementById('npsnTerpilih');
+        const namaSekolahInput = document.getElementById('namaSekolah');
+        const bentukPendidikanInput = document.getElementById('bentukPendidikan');
+        const kecamatanInput = document.getElementById('kecamatan');
+        const alamatInput = document.getElementById('alamat');
+        const jumlahPesertaDidikInput = document.getElementById('jumlah_peserta_didik');
+        const jumlahPesertaLulusInput = document.getElementById('jumlah_peserta_lulus');
+
+        if (npsnTerpilihInput) npsnTerpilihInput.value = sekolah.npsn || sekolah.nama || '';
+        if (namaSekolahInput) namaSekolahInput.value = sekolah.nama || '';
+        if (bentukPendidikanInput) bentukPendidikanInput.value = sekolah.npsn || '';
+        if (kecamatanInput) kecamatanInput.value = sekolah.kecamatan || '';
+        if (alamatInput) {
+          alamatInput.value = sekolah.statusSekolah || '';
+          alamatInput.disabled = true;
+        }
+        if (jumlahPesertaDidikInput) jumlahPesertaDidikInput.value = sekolah.jumlahPesertaDidik || '';
+        if (jumlahPesertaLulusInput) {
+          jumlahPesertaLulusInput.value = sekolah.jumlahPesertaLulus || '';
+          updateJumlahPesertaLulusDisplay();
+        }
+
+        setSchoolDependentFieldsDisabled(false);
+        renderPerpustakaanFields(sekolah.perpustakaanData || []);
+        updateSchoolSummary(sekolah);
+        schoolSuggestions.classList.add('d-none');
+        updateSubmitButtonState();
+        submitButton.innerHTML = '<i class="fas fa-save me-2"></i>Update Data';
+        isEditMode = true;
+      }
+
+      function promptEditExistingSchool(sekolah) {
+        return Swal.fire({
+          title: 'Sudah Melakukan Pengisian',
+          text: 'Sekolah ini telah melakukan pengisian data kelulusan sebelumnya.',
+          icon: 'info',
+          confirmButtonText: 'OK',
+          allowOutsideClick: false,
+          allowEscapeKey: false
+        }).then(() => {
+          resetFormSekolahState();
+          npsnField.value = '';
+          setSchoolSearchFeedback('Pemilihan Sekolah dibatalkan. Sekolah sudah melakukan pengisian.', 'text-warning');
+          return false;
+        });
+      }
+
+      function loadSchoolDetail(npsn) {
+        return apiGet({ action: 'carisekolah', npsn: npsn })
+          .then(res => {
+            if (!res.success) {
+              throw new Error(res.message || 'Gagal memuat detail Sekolah.');
+            }
+            if (!res.sekolah) return null;
+            return Object.assign({}, res.sekolah, {
+              perpustakaanData: res.perpustakaanData || res.sekolah.perpustakaanData || []
+            });
+          });
+      }
+
+      function enableSelectedSppgControls() {
+        elApars.forEach(el => el.disabled = false);
+        elAparsCb.forEach(el => el.disabled = false);
+        updateSubmitButtonState();
+        if (!tidakPunyaApar) {
+          document.getElementById('btn-tambah-apar').disabled = false;
+          document.getElementById('btn-tidak-punya-apar').disabled = false;
         }
       }
 
       function updateSchoolSummary(sekolah) {
         const nama = sekolah?.nama || '-';
-        const bentukPendidikan = sekolah?.bentukPendidikan || '-';
+        const bentukPendidikan = sekolah?.npsn || '-';
         const npsn = sekolah?.npsn || '-';
         const kecamatan = sekolah?.kecamatan || '-';
-        const alamat = sekolah?.alamat || '-';
+        const alamat = sekolah?.statusSekolah || '-';
 
         document.getElementById('summary-npsn').textContent = npsn;
         document.getElementById('summary-nama-sekolah').textContent = nama;
+        const summaryNamaSekolahPernyataan = document.getElementById('summary-nama-sekolah-pernyataan');
+        if (summaryNamaSekolahPernyataan) summaryNamaSekolahPernyataan.textContent = `${nama} (${npsn})`;
         const summaryBentukPendidikan = document.getElementById('summary-bentuk-pendidikan');
         if (summaryBentukPendidikan) summaryBentukPendidikan.textContent = bentukPendidikan;
         document.getElementById('summary-kecamatan').textContent = kecamatan;
@@ -1248,6 +1663,93 @@
         if (summaryAlamatKonfirmasi) summaryAlamatKonfirmasi.textContent = alamat;
       }
 
+
+      function updateSubmitButtonState() {
+        const checkbox = document.getElementById('pernyataan_kepsek');
+        const btn = document.getElementById('submit-button');
+        if (checkbox && btn) {
+          btn.disabled = !checkbox.checked || checkbox.disabled || !foundSchoolData;
+        }
+      }
+
+      function updateJumlahPesertaLulusDisplay() {
+        const inputLulus = document.getElementById('jumlah_peserta_lulus');
+        const inputDidik = document.getElementById('jumlah_peserta_didik');
+        const inputTidakLulus = document.getElementById('jumlah_peserta_tidak_lulus');
+        const display = document.getElementById('jumlah_peserta_lulus_display');
+        const persentaseDisplay = document.getElementById('persentase_kelulusan_display');
+        const pernyataanKepsek = document.getElementById('pernyataan_kepsek');
+        
+        if (inputLulus) {
+          if (inputLulus.value.length > 1 && inputLulus.value.startsWith('0')) {
+            inputLulus.value = inputLulus.value.replace(/^0+/, '');
+            if (inputLulus.value === '') inputLulus.value = '0';
+          }
+          
+          if (pernyataanKepsek) {
+            pernyataanKepsek.disabled = (inputLulus.value === '');
+            if (pernyataanKepsek.disabled) {
+              pernyataanKepsek.checked = false;
+            }
+            updateSubmitButtonState();
+          }
+        }
+        
+        if (inputLulus && display) {
+          const lulus = parseInt(inputLulus.value) || 0;
+          display.textContent = inputLulus.value ? lulus : '0';
+          
+          if (inputDidik) {
+            const didik = parseInt(inputDidik.value) || 0;
+            
+            if (inputTidakLulus) {
+              const tidakLulus = Math.max(0, didik - lulus);
+              inputTidakLulus.value = inputLulus.value ? tidakLulus : '';
+            }
+            
+            if (persentaseDisplay) {
+              if (didik > 0) {
+                const persentase = (lulus / didik * 100).toFixed(1);
+                persentaseDisplay.textContent = `Persentase: ${persentase}%`;
+              } else {
+                persentaseDisplay.textContent = 'Persentase: 0%';
+              }
+            }
+
+            if (didik > 0 && lulus > didik && inputLulus.value) {
+              if (!lulusExceedsAlertShown) {
+                lulusExceedsAlertShown = true;
+                Swal.fire({
+                  icon: 'warning',
+                  title: 'Jumlah siswa lulus tidak valid',
+                  text: 'Jumlah siswa lulus (' + lulus + ') tidak boleh melebihi jumlah peserta didik (' + didik + '). Data belum dapat disimpan.',
+                  confirmButtonText: 'OK',
+                  allowOutsideClick: false,
+                  allowEscapeKey: false
+                }).then(() => {
+                  inputLulus.focus();
+                  inputLulus.select();
+                });
+              }
+            } else {
+              lulusExceedsAlertShown = false;
+            }
+          }
+        }
+      }
+
+      const jumlahPesertaLulusEl = document.getElementById('jumlah_peserta_lulus');
+      if (jumlahPesertaLulusEl) {
+        jumlahPesertaLulusEl.addEventListener('input', updateJumlahPesertaLulusDisplay);
+      }
+      
+      const pernyataanKepsekEl = document.getElementById('pernyataan_kepsek');
+      if (pernyataanKepsekEl) {
+        pernyataanKepsekEl.addEventListener('change', updateSubmitButtonState);
+        // initial state
+        pernyataanKepsekEl.disabled = true;
+      }
+
       function resetFormSekolahState() {
         const npsnTerpilihInput = document.getElementById('npsnTerpilih');
         const namaSekolahInput = document.getElementById('namaSekolah');
@@ -1257,11 +1759,21 @@
         const feedbackDiv = document.getElementById('npsn-feedback');
 
         foundSchoolData = null;
-        npsnTerpilihInput.value = '';
+        currentSchoolDetail = null;
+        isEditMode = false;
+        lulusExceedsAlertShown = false;
+        if (npsnTerpilihInput) npsnTerpilihInput.value = '';
         namaSekolahInput.value = '';
         if (bentukPendidikanInput) bentukPendidikanInput.value = '';
         kecamatanInput.value = '';
         if (alamatInput) alamatInput.value = '';
+        const jumlahPesertaDidikInput = document.getElementById('jumlah_peserta_didik');
+        const jumlahPesertaLulusInput = document.getElementById('jumlah_peserta_lulus');
+        if (jumlahPesertaDidikInput) jumlahPesertaDidikInput.value = '';
+        if (jumlahPesertaLulusInput) {
+          jumlahPesertaLulusInput.value = '';
+          updateJumlahPesertaLulusDisplay();
+        }
         setSchoolDependentFieldsDisabled(true);
         renderPerpustakaanFields([]);
         updateSchoolSummary(null);
@@ -1281,120 +1793,85 @@
         document.getElementById('btn-tambah-apar').disabled = true;
         document.getElementById('btn-tidak-punya-apar').disabled = true;
 
-        submitButton.disabled = false;
+        if (pernyataanKepsekEl) {
+          pernyataanKepsekEl.checked = false;
+          pernyataanKepsekEl.disabled = true;
+        }
+        submitButton.innerHTML = '<i class="fas fa-save me-2"></i>Simpan Data';
+        npsnField.disabled = false;
+        updateSubmitButtonState();
       }
 
       function applySelectedSchool(sekolah) {
-        const npsnTerpilihInput = document.getElementById('npsnTerpilih');
-        const namaSekolahInput = document.getElementById('namaSekolah');
-        const bentukPendidikanInput = document.getElementById('bentukPendidikan');
-        const kecamatanInput = document.getElementById('kecamatan');
-        const alamatInput = document.getElementById('alamat');
-        const jumlahGuruInput = document.getElementById('jumlah_guru_dan_tenaga_kependidikan');
-        const jumlahSiswaInput = document.getElementById('jumlah_siswa');
+        if (isSchoolDetailLoading) return;
+
         const feedbackDiv = document.getElementById('npsn-feedback');
+        const npsnValue = sekolah.npsn || sekolah.nama || '';
 
-        foundSchoolData = sekolah;
-        npsnField.value = `${sekolah.nama} (${sekolah.npsn})`;
-        npsnTerpilihInput.value = sekolah.npsn;
-        namaSekolahInput.value = sekolah.nama;
-        if (bentukPendidikanInput) bentukPendidikanInput.value = '';
-        kecamatanInput.value = sekolah.kecamatan || '';
-        if (alamatInput) alamatInput.value = '';
-        if (jumlahGuruInput) jumlahGuruInput.value = '';
-        if (jumlahSiswaInput) jumlahSiswaInput.value = '';
-        setSchoolDependentFieldsDisabled(false);
-        updateSchoolSummary(sekolah);
-        schoolSuggestions.classList.add('d-none');
-        submitButton.disabled = false;
-        
-        feedbackDiv.innerText = 'Memuat data historis perpustakaan...';
-        feedbackDiv.classList.remove('text-danger', 'text-success');
-        feedbackDiv.classList.add('text-primary');
-        renderPerpustakaanFields(sekolah.perpustakaanData || []);
+        setSchoolDetailLoading(true, 'Memuat detail data Sekolah...');
 
-        Swal.fire({
-          title: 'Memuat data sekolah...',
-          toast: true,
-          position: 'top-end',
-          showConfirmButton: false,
-          allowOutsideClick: false,
-          allowEscapeKey: false,
-          didOpen: () => Swal.showLoading()
-        });
+        loadSchoolDetail(npsnValue)
+          .then(detail => {
+            const schoolDetail = detail || sekolah;
+            npsnField.value = schoolDetail.npsn || schoolDetail.nama || '';
 
-        fetch(`${API_URL}?action=cariSekolah&npsn=${sekolah.npsn}`, { redirect: 'follow' })
-          .then(res => res.json())
-          .then(data => {
-            Swal.close();
-            if (data.success && data.sekolah) {
-              foundSchoolData = Object.assign({}, foundSchoolData, data.sekolah);
-              if (bentukPendidikanInput) bentukPendidikanInput.value = data.sekolah.bentukPendidikan || '';
-              kecamatanInput.value = data.sekolah.kecamatan || '';
-              if (alamatInput) alamatInput.value = data.sekolah.alamat || '';
-              updateSchoolSummary(foundSchoolData);
+            if (hasExistingLpgData(schoolDetail)) {
+              setSchoolDetailLoading(false);
+              return promptEditExistingSchool(schoolDetail);
             }
-            if (data.success && Array.isArray(data.perpustakaanData)) {
-              renderPerpustakaanFields(data.perpustakaanData);
-              const jumlahGuruField = data.perpustakaanData.find(field => field.key === 'jumlah_guru_dan_tenaga_kependidikan');
-              const jumlahSiswaField = data.perpustakaanData.find(field => field.key === 'jumlah_siswa');
-              if (jumlahGuruInput) jumlahGuruInput.value = jumlahGuruField ? String(jumlahGuruField.value || '') : '';
-              if (jumlahSiswaInput) jumlahSiswaInput.value = jumlahSiswaField ? String(jumlahSiswaField.value || '') : '';
+
+            currentSchoolDetail = schoolDetail;
+            foundSchoolData = schoolDetail;
+            const npsnTerpilihInput = document.getElementById('npsnTerpilih');
+            const namaSekolahInput = document.getElementById('namaSekolah');
+            const bentukPendidikanInput = document.getElementById('bentukPendidikan');
+            const kecamatanInput = document.getElementById('kecamatan');
+            const alamatInput = document.getElementById('alamat');
+            const jumlahGuruInput = document.getElementById('jumlah_guru_dan_tenaga_kependidikan');
+            const jumlahSiswaInput = document.getElementById('jumlah_siswa');
+            const jumlahPesertaDidikInput = document.getElementById('jumlah_peserta_didik');
+            const jumlahPesertaLulusInput = document.getElementById('jumlah_peserta_lulus');
+
+            if (npsnTerpilihInput) npsnTerpilihInput.value = schoolDetail.npsn || schoolDetail.nama || '';
+            if (namaSekolahInput) namaSekolahInput.value = schoolDetail.nama || '';
+            if (bentukPendidikanInput) bentukPendidikanInput.value = schoolDetail.npsn || '';
+            if (kecamatanInput) kecamatanInput.value = schoolDetail.kecamatan || '';
+            if (alamatInput) {
+              alamatInput.value = schoolDetail.statusSekolah || '';
+              alamatInput.disabled = true;
             }
-            if (data.success && data.aparData && data.aparData.sudahMengisi) {
-               feedbackDiv.innerText = 'Data historis perpustakaan berhasil dimuat dari database.';
-               feedbackDiv.classList.remove('text-primary');
-               feedbackDiv.classList.add('text-success');
-               
-               if (data.aparData.tidakMemilikiApar) {
-                  document.getElementById('btn-tidak-punya-apar').click();
-               } else {
-                  data.aparData.apars.forEach(apar => {
-                     tambahApar();
-                     const rows = document.querySelectorAll('.apar-item');
-                     const lastRow = rows[rows.length - 1];
-                     lastRow.querySelector('.apar-kondisi').value = apar.kondisi || '';
-                     lastRow.querySelector('.apar-kapasitas').value = apar.kapasitas || '';
-                     lastRow.querySelector('.apar-media').value = apar.media || '';
-                     lastRow.querySelector('.apar-tempat').value = apar.tempatPenyimpanan || '';
-                     if(apar.tglExp) lastRow.querySelector('.apar-tgl-exp').value = apar.tglExp;
-                     updateKondisiOtomatis(lastRow);
-                  });
-               }
-               document.getElementById('fCatatan').value = data.aparData.catatanTambahan || '';
-            } else {
-               feedbackDiv.innerText = 'Data sekolah dipilih.';
-               feedbackDiv.classList.remove('text-primary');
-               feedbackDiv.classList.add('text-success');
+            if (jumlahPesertaDidikInput) jumlahPesertaDidikInput.value = schoolDetail.jumlahPesertaDidik || '';
+            if (jumlahPesertaLulusInput) {
+              jumlahPesertaLulusInput.value = schoolDetail.jumlahPesertaLulus || '';
+              updateJumlahPesertaLulusDisplay();
             }
-            
-            elApars.forEach(el => el.disabled = false);
-            elAparsCb.forEach(el => el.disabled = false);
-            submitButton.disabled = false;
-            if(!tidakPunyaApar){
-               document.getElementById('btn-tambah-apar').disabled = false;
-               document.getElementById('btn-tidak-punya-apar').disabled = false;
-            }
+            setSchoolDependentFieldsDisabled(false);
+            updateSchoolSummary(schoolDetail);
+            schoolSuggestions.classList.add('d-none');
+            updateSubmitButtonState();
+            submitButton.innerHTML = '<i class="fas fa-save me-2"></i>Simpan Data';
+            feedbackDiv.innerText = 'Data Sekolah dipilih.';
+            feedbackDiv.classList.remove('text-danger', 'text-success');
+            feedbackDiv.classList.add('text-success');
+            renderPerpustakaanFields(schoolDetail.perpustakaanData || []);
+            enableSelectedSppgControls();
+            isEditMode = false;
+            foundSchoolData = schoolDetail;
+            setSchoolDetailLoading(false);
           })
           .catch(err => {
-            Swal.close();
-            feedbackDiv.innerText = getApiErrorMessage(
-              err,
-              'Gagal memuat histori data. Periksa akses deployment Apps Script atau isi ulang secara manual.'
-            );
-            feedbackDiv.classList.remove('text-primary', 'text-success');
-            feedbackDiv.classList.add('text-warning');
-            
-            elApars.forEach(el => el.disabled = false);
-            elAparsCb.forEach(el => el.disabled = false);
-            submitButton.disabled = false;
-            document.getElementById('btn-tambah-apar').disabled = false;
-            document.getElementById('btn-tidak-punya-apar').disabled = false;
+            setSchoolDetailLoading(false);
+            Swal.fire('Error', getApiErrorMessage(err, 'Gagal memuat detail data Sekolah.'), 'error');
           });
       }
 
       function renderSchoolSuggestions(sekolahs) {
         schoolSuggestions.innerHTML = '';
+        if (isSchoolDetailLoading) {
+          schoolSuggestions.classList.add('d-none');
+          return;
+        }
+
         if (!sekolahs || sekolahs.length === 0) {
           schoolSuggestions.classList.add('d-none');
           return;
@@ -1405,7 +1882,7 @@
           item.type = 'button';
           item.className = 'list-group-item list-group-item-action';
           item.innerHTML = '<div class="fw-semibold">' + sekolah.nama + '</div>' +
-            '<small class="text-muted">' + sekolah.npsn + ' • ' + sekolah.kecamatan + '</small>';
+            '<small class="text-muted">' + [sekolah.npsn, sekolah.kecamatan, sekolah.kelurahanDesa].filter(Boolean).join(' • ') + '</small>';
           item.addEventListener('click', function() {
             applySelectedSchool(sekolah);
           });
@@ -1418,10 +1895,11 @@
       function filterSchools(query) {
         const q = String(query || '').trim().toLowerCase();
         if (!q) return allSchools;
-        return allSchools.filter(sekolah =>
-          String(sekolah.npsn || '').toLowerCase().includes(q) ||
-          String(sekolah.nama || '').toLowerCase().includes(q)
-        );
+        return allSchools.filter(sekolah => {
+          const nama = String(sekolah.nama || '').toLowerCase();
+          const npsn = String(sekolah.npsn || '').toLowerCase();
+          return nama.includes(q) || npsn.includes(q);
+        });
       }
 
       function setSchoolSearchFeedback(message, type = '') {
@@ -1444,53 +1922,61 @@
         return message;
       }
 
-      const formattedPerpustakaanNumberFieldIds = new Set([
-        'jumlah_guru_dan_tenaga_kependidikan',
-        'jumlah_siswa',
-        'jumlah_karyawan',
-        'jumlah_judul_koleksi_tercetak',
-        'jumlah_eksemplar_koleksi_tercetak',
-        'jumlah_judul_koleksi_digital',
-        'jumlah_eksemplar_koleksi_digital',
-        'penambahan_jumlah_judul_koleksi_tercetak_dalam_1_tahun_terakhir',
-        'penambahan_jumlah_eksemplar_koleksi_tercetak_dalam_1_tahun_terakhir',
-        'penambahan_jumlah_judul_koleksi_digital_dalam_1_tahun_terakhir',
-        'penambahan_jumlah_eksemplar_koleksi_digital_dalam_1_tahun_terakhir',
-        'jumlah_anggaran_pengembangan_koleksi_tercetak_dan_digital_dalam_1_tahun_terakhir_yang_berasal_dari_dana_bos',
-        'jumlah_anggaran_pengembangan_koleksi_tercetak_dan_digital_dalam_1_tahun_terakhir_yang_berasal_dari_dana_non_bos',
-        'jumlah_anggaran_pengembangan_koleksi_tercetak_dan_digital_dalam_1_tahun_terakhir',
-        'jumlah_tenaga_perpustakaan_memiliki_kualifikasi_pendidikan_ilmu_perpustakaan_orang',
-        'jumlah_tenaga_perpustakaan_tidak_memiliki_kualifikasi_pendidikan_ilmu_perpustakaan_orang',
-        'jumlah_tenaga_perpustakaan_yang_mengikuti_kegiatan_pengembangan_keprofesian_berkelanjutan_pkb_di_bidang_perpustakaan_dalam_1_tahun_terakhir_orang',
-        'jumlah_anggaran_pengembangan_keprofesian_diklat_tenaga_perpustakaan_dalam_1_tahun_terakhir',
-        'jumlah_peserta_kegiatan_penguatan_budaya_baca_dan_peningkatan_kecakapan_literasi_dalam_1_tahun_terakhir_orang',
-        'jumlah_pemustaka_dari_satuan_pendidikan_atau_masyarakat_yang_memanfaatkan_perpustakaan_secara_luring_dan_atau_daring_dalam_1_tahun_terakhir_orang',
-        'jumlah_pemustaka_yang_menggunakan_fasilitas_sarana_tik_di_perpustakaan_dalam_1_tahun_terakhir_orang',
-        'jumlah_judul_koleksi_tercetak_yang_dimanfaatkan_dalam_1_tahun_terakhir',
-        'jumlah_eksemplar_koleksi_tercetak_yang_dimanfaatkan_dalam_1_tahun_terakhir',
-        'jumlah_judul_koleksi_digital_yang_dimanfaatkan_dalam_1_tahun_terakhir',
-        'jumlah_eksemplar_koleksi_digital_yang_dimanfaatkan_dalam_1_tahun_terakhir',
-        'jumlah_kegiatan_penguatan_budaya_baca_dan_peningkatan_kecakapan_literasi_dalam_1_tahun_terakhir',
-        'jumlah_kolaborasi_kerja_sama_perpustakaan_dengan_pihak_eksternal_dalam_rangka_peningkatan_pelayanan_dan_pengembangan_perpustakaan_dalam_1_tahun_terakhir_kegiatan_kerja_sama',
-        'jumlah_variasi_layanan_yang_tersedia_fisik_dan_digital',
-        'jumlah_kebijakan_dan_prosedur_pelayanan_perpustakaan_dokumen',
-        'jumlah_peraturan_daerah_kebijakan_tentang_perpustakaan',
-        'jumlah_anggaran_untuk_peningkatan_pelayanan_dan_pengelolaan_perpustakaan_selama_1_tahun_terakhir'
-      ]);
+      const formattedPerpustakaanNumberFieldIds = new Set([]);
 
-      const predefinedJenisBangunanValues = new Set([
-        '',
-        'Gedung Permanen (khusus untuk perpustakaan)',
-        'Ruang Kelas yang dialihfungsikan',
-        'Ruang Guru/Kantor yang disekat',
-        'Selasar/Lobby sekolah',
-        '__lainnya__'
-      ]);
+      const lpgUsageFields = [
+        { id: 'penggunaan_lpg_5_5_kg', subtotalId: 'subtotal_lpg_5_5_kg', weight: 5.5 },
+        { id: 'penggunaan_lpg_12_kg', subtotalId: 'subtotal_lpg_12_kg', weight: 12 },
+        { id: 'penggunaan_lpg_50_kg', subtotalId: 'subtotal_lpg_50_kg', weight: 50 }
+      ];
+
+      const predefinedJenisBangunanValues = new Set([]);
 
       function formatRibuan(value) {
         const digits = String(value || '').replace(/\D/g, '');
         if (!digits) return '';
         return new Intl.NumberFormat('id-ID').format(Number(digits));
+      }
+
+      function formatDesimalIndonesia(value, maximumFractionDigits = 1) {
+        const raw = String(value === null || value === undefined ? '' : value).trim();
+        const normalized = raw.includes(',')
+          ? raw.replace(/\./g, '').replace(',', '.')
+          : raw;
+        const number = Number(normalized || 0);
+        if (!Number.isFinite(number)) return '0';
+        return new Intl.NumberFormat('id-ID', { maximumFractionDigits }).format(number);
+      }
+
+      function parseLpgQuantity(value) {
+        const number = parseInt(String(value || '').replace(/\D/g, ''), 10);
+        return Number.isFinite(number) && number > 0 ? number : 0;
+      }
+
+      function formatLpgKg(value) {
+        return new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 }).format(value);
+      }
+
+      function calculateLpgUsageTotal() {
+        let total = 0;
+        const formulaParts = [];
+
+        lpgUsageFields.forEach(field => {
+          const input = document.getElementById(field.id);
+          const subtotalEl = document.getElementById(field.subtotalId);
+          const quantity = parseLpgQuantity(input?.value);
+          const subtotal = quantity * field.weight;
+          total += subtotal;
+          if (subtotalEl) subtotalEl.textContent = formatLpgKg(subtotal);
+          formulaParts.push(`${formatLpgKg(field.weight)} kg x ${quantity}`);
+        });
+
+        const totalInput = document.getElementById('total_penggunaan_lpg_kg');
+        const totalDisplay = document.getElementById('total_penggunaan_lpg_display');
+        const formulaDisplay = document.getElementById('total_penggunaan_lpg_formula');
+        if (totalInput) totalInput.value = String(total);
+        if (totalDisplay) totalDisplay.textContent = formatLpgKg(total);
+        if (formulaDisplay) formulaDisplay.textContent = formulaParts.join(' + ');
       }
 
       function maybeFormatPerpustakaanNumberInput(input) {
@@ -1506,48 +1992,23 @@
         }
       }
 
-      function applyKetersediaanPerpustakaanState(value) {
-        const normalized = String(value || '').trim().toLowerCase();
-        const isAda = normalized === 'ada';
-        const isTidak = normalized === 'tidak';
-        const dependentSections = document.getElementById('perpustakaan-dependent-sections');
-        const kondisiSection = document.getElementById('kondisi-perpustakaan-section');
-        const dependentFields = document.querySelectorAll('#perpustakaan-fields-container input, #perpustakaan-fields-container select, #perpustakaan-fields-container textarea, #kondisi-perpustakaan-section input, #kondisi-perpustakaan-section select, #kondisi-perpustakaan-section textarea');
-
-        if (dependentSections) {
-          dependentSections.classList.toggle('d-none', !isAda);
-        }
-        if (kondisiSection) {
-          kondisiSection.classList.toggle('d-none', !isAda);
-        }
-
-        dependentFields.forEach(field => {
-          if (!Object.prototype.hasOwnProperty.call(field.dataset, 'wasRequired')) {
-            field.dataset.wasRequired = field.required ? '1' : '0';
-          }
-
-          field.disabled = !isAda;
-          field.required = isAda && field.dataset.wasRequired === '1';
-
-          if (!isAda) {
-            if (field.tagName === 'SELECT') field.value = '';
-            else field.value = '';
+      lpgUsageFields.forEach(field => {
+        const input = document.getElementById(field.id);
+        if (!input) return;
+        input.addEventListener('focus', function() {
+          if (String(this.value || '').trim() === '0') {
+            this.value = '';
           }
         });
+        input.addEventListener('input', calculateLpgUsageTotal);
+        input.addEventListener('blur', function() {
+          if (String(this.value || '').trim() === '') this.value = 0;
+          calculateLpgUsageTotal();
+        });
+      });
 
-        const radioAda = document.getElementById('ketersediaan_perpustakaan_ada');
-        const radioTidak = document.getElementById('ketersediaan_perpustakaan_tidak');
-        if (radioAda) radioAda.checked = isAda;
-        if (radioTidak) radioTidak.checked = isTidak;
-
-        if (!isAda) {
-          const jenisBangunanLainnyaWrapper = document.getElementById('jenis_bangunan_lainnya_wrapper');
-          const jenisBangunanLainnyaInput = document.getElementById('jenis_bangunan_lainnya');
-          if (jenisBangunanLainnyaWrapper) jenisBangunanLainnyaWrapper.classList.add('d-none');
-          if (jenisBangunanLainnyaInput) jenisBangunanLainnyaInput.value = '';
-        } else {
-          toggleJenisBangunanLainnya();
-        }
+      function applyKetersediaanPerpustakaanState(value) {
+        // Obsolete function since the section is no longer hidden
       }
 
       function isLongField(label) {
@@ -1563,38 +2024,42 @@
           document.querySelectorAll('#perpustakaan-fields-container select').forEach(select => {
             select.value = '';
           });
-          const jenisBangunanSelect = document.getElementById('jenis_bangunan');
-          const jenisBangunanLainnyaWrapper = document.getElementById('jenis_bangunan_lainnya_wrapper');
-          const jenisBangunanLainnyaInput = document.getElementById('jenis_bangunan_lainnya');
-          if (jenisBangunanSelect) jenisBangunanSelect.value = '';
-          if (jenisBangunanLainnyaWrapper) jenisBangunanLainnyaWrapper.classList.add('d-none');
-          if (jenisBangunanLainnyaInput) jenisBangunanLainnyaInput.value = '';
-          applyKetersediaanPerpustakaanState('');
+          document.querySelectorAll('input[name="terjadi_kelangkaan_lpg"]').forEach(input => {
+            input.checked = false;
+          });
+          lpgUsageFields.forEach(field => {
+            const input = document.getElementById(field.id);
+            if (input) input.value = 0;
+            const subtotalEl = document.getElementById(field.subtotalId);
+            if (subtotalEl) subtotalEl.textContent = '0';
+          });
+          calculateLpgUsageTotal();
           return;
         }
 
-        let ketersediaanValue = '';
         fields.forEach(field => {
-          if (field.key === 'ketersediaan_perpustakaan') {
-            ketersediaanValue = String(field.value || '');
+          if (field.key === 'penggunaan_lpg_5_5_kg' || field.key === 'penggunaan_lpg_12_kg' || field.key === 'penggunaan_lpg_50_kg') {
+            const input = document.getElementById(field.key);
+            if (input) input.value = parseLpgQuantity(field.value);
             return;
           }
 
-          if (field.key === 'jenis_bangunan') {
-            const rawValue = String(field.value || '');
-            const jenisBangunanInput = document.getElementById('jenis_bangunan');
-            const jenisBangunanLainnyaInput = document.getElementById('jenis_bangunan_lainnya');
-            const jenisBangunanLainnyaWrapper = document.getElementById('jenis_bangunan_lainnya_wrapper');
+          if (field.key === 'total_penggunaan_lpg_kg') {
+            return;
+          }
 
-            if (jenisBangunanInput) {
-              if (rawValue && !predefinedJenisBangunanValues.has(rawValue)) {
-                jenisBangunanInput.value = '__lainnya__';
-                if (jenisBangunanLainnyaWrapper) jenisBangunanLainnyaWrapper.classList.remove('d-none');
-                if (jenisBangunanLainnyaInput) jenisBangunanLainnyaInput.value = rawValue;
-              } else {
-                jenisBangunanInput.value = rawValue;
-              }
-            }
+          if (field.key === 'terjadi_kelangkaan_lpg') {
+            const rawValue = String(field.value || '').trim().toLowerCase();
+            const normalizedValue = rawValue === '1'
+              ? 'ya'
+              : rawValue === '0'
+                ? 'tidak'
+                : rawValue;
+
+            document.querySelectorAll('input[name="terjadi_kelangkaan_lpg"]').forEach(input => {
+              const optionValue = String(input.value || '').trim().toLowerCase();
+              input.checked = optionValue === normalizedValue || (normalizedValue === 'ya' && optionValue === 'iya');
+            });
             return;
           }
 
@@ -1605,8 +2070,7 @@
           }
         });
 
-        applyKetersediaanPerpustakaanState(ketersediaanValue);
-        toggleJenisBangunanLainnya();
+        calculateLpgUsageTotal();
       }
 
       function toggleJenisBangunanLainnya() {
@@ -1637,12 +2101,10 @@
         if (allSchools.length > 0) return Promise.resolve(allSchools);
         if (schoolsLoadingPromise) return schoolsLoadingPromise;
 
-        const params = new URLSearchParams({ action: 'cariSekolahList', q: query });
-        schoolsLoadingPromise = fetch(`${API_URL}?${params.toString()}`, { redirect: 'follow' })
-          .then(res => res.json())
+        schoolsLoadingPromise = apiGet({ action: 'cariSekolahList', q: query })
           .then(data => {
             if (!data.success) {
-              throw new Error(data.message || 'Gagal memuat data sekolah.');
+              throw new Error(data.message || 'Gagal memuat data Sekolah.');
             }
             if (Array.isArray(data.sekolahs)) {
               allSchools = data.sekolahs.filter(sekolah => sekolah && sekolah.npsn && sekolah.nama);
@@ -1661,6 +2123,8 @@
       }
 
       function handleSchoolSearch(showAll = false) {
+        if (isSchoolDetailLoading) return;
+
         const query = npsnField.value;
 
         resetFormSekolahState();
@@ -1671,22 +2135,22 @@
           renderSchoolSuggestions(results);
 
           if (results.length > 0) {
-            setSchoolSearchFeedback('Pilih sekolah dari dropdown.', 'text-success');
+            setSchoolSearchFeedback('Pilih Sekolah dari dropdown.', 'text-success');
           } else if (query.trim()) {
-            setSchoolSearchFeedback('Data sekolah tidak ditemukan.', 'text-danger');
+            setSchoolSearchFeedback('Data Sekolah tidak ditemukan.', 'text-danger');
           } else {
             setSchoolSearchFeedback('');
           }
         };
 
         if (allSchools.length === 0) {
-          setSchoolSearchFeedback('Memuat data sekolah...', 'text-primary');
+          setSchoolSearchFeedback('Memuat data Sekolah...', 'text-primary');
           loadAllSchools(showAll ? '' : query)
             .then(() => renderResults())
             .catch(err => {
               renderSchoolSuggestions([]);
               setSchoolSearchFeedback(
-                getApiErrorMessage(err, 'Gagal memuat data sekolah. Periksa akses deployment Apps Script.'),
+                getApiErrorMessage(err, 'Gagal memuat data Sekolah. Periksa akses deployment Apps Script.'),
                 'text-danger'
               );
             });
@@ -1737,29 +2201,33 @@
             didOpen: () => Swal.showLoading()
         });
 
-        fetch(`${API_URL}?action=rekap`, { redirect: 'follow' })
-          .then(res => res.json())
+        apiGet({ action: 'rekap' })
           .then(res => {
             if(!res.success) throw new Error("Gagal mengambil api rekap");
             let rows = res.data.rows;
             allStatsData = res.data; // Cache used by statistics as well
 
+            rows.sort((a, b) => {
+                const statusA = a.status === 'Sudah Mengisi' ? 1 : 0;
+                const statusB = b.status === 'Sudah Mengisi' ? 1 : 0;
+                
+                if (statusA !== statusB) {
+                    return statusB - statusA;
+                }
+                
+                const timeA = a.timestamp ? new Date(a.timestamp).getTime() : 0;
+                const timeB = b.timestamp ? new Date(b.timestamp).getTime() : 0;
+                
+                return timeB - timeA;
+            });
+
             const tableData = rows.map((row, index) => {
                 return [
                     index + 1,
-                    row.npsn || '',
                     row.nama || '',
-                    row.bentukPendidikan || '',
                     row.kecamatan || '',
                     row.status || 'Belum Mengisi'
                 ];
-            });
-
-            const uniqueBentukPendidikan = [...new Set(rows.map(item => item.bentukPendidikan).filter(Boolean))].sort();
-            const filterBentukPendidikan = document.getElementById('filter-bentuk-pendidikan');
-            filterBentukPendidikan.innerHTML = '<option value="">Semua Bentuk Pendidikan</option>';
-            uniqueBentukPendidikan.forEach(bentuk => {
-                filterBentukPendidikan.innerHTML += `<option value="${bentuk}">${bentuk}</option>`;
             });
 
             const uniqueKecamatan = [...new Set(rows.map(item => item.kecamatan).filter(Boolean))].sort();
@@ -1773,18 +2241,18 @@
                 destroy: true,
                 data: tableData,
                 columns: [
-                    { title: "No" }, { title: "NPSN" }, { title: "Nama Sekolah" },
-                    { title: "Bentuk Pendidikan" }, { title: "Kecamatan" }, { title: "Status" }
+                    { title: "No" }, { title: "Nama Sekolah" },
+                    { title: "Kecamatan" }, { title: "Status" }
                 ],
                 dom: "<'row'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6 d-flex justify-content-end gap-2'fB>>" + "<'row'<'col-sm-12'tr>>" + "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
                 buttons: [{
                     extend: 'excelHtml5',
                     text: '<i class="fas fa-file-excel me-1"></i>Export ke Excel',
-                    title: 'Data Status Perpustakaan',
+                    title: 'Data Status Pengisian Kelulusan',
                     className: 'btn btn-success'
                 }],
                 columnDefs: [{
-                    targets: 5, 
+                    targets: 3,
                     render: function (data) {
                         return data === 'Sudah Mengisi' ? 
                             `<span class="badge bg-success">Sudah Mengisi</span>` : 
@@ -1793,11 +2261,10 @@
                 }]
             });
 
-            $('#filter-bentuk-pendidikan').on('change', function(){ statusTable.column(3).search(this.value).draw(); });
-            $('#filter-kecamatan').on('change', function(){ statusTable.column(4).search(this.value).draw(); });
-            $('#filter-status').on('change', function(){ statusTable.column(5).search(this.value).draw(); });
+            $('#filter-kecamatan').on('change', function(){ statusTable.column(2).search(this.value).draw(); });
+            $('#filter-status').on('change', function(){ statusTable.column(3).search(this.value).draw(); });
             $('#reset-filter').on('click', function(){
-                $('#filter-bentuk-pendidikan').val(''); $('#filter-kecamatan').val(''); $('#filter-status').val('');
+                $('#filter-kecamatan').val(''); $('#filter-status').val('');
                 statusTable.search('').columns().search('').draw();
             });
 
@@ -1821,8 +2288,7 @@
             didOpen: () => Swal.showLoading()
         });
 
-        fetch(`${API_URL}?action=rekap`, { redirect: 'follow' })
-          .then(res => res.json())
+        apiGet({ action: 'rekap' })
           .then(res => {
              if(!res.success) throw new Error("Gagal mengambil api rekap");
              allStatsData = res.data;
@@ -1832,19 +2298,90 @@
       }
 
       function renderStatisticsData(stats) {
-          document.getElementById('stat-sudah').innerText = stats.sudahMengisi || 0;
-          document.getElementById('stat-belum').innerText = stats.belumMengisi || 0;
+          const eSudah = document.getElementById('stat-sudah');
+          if (eSudah) eSudah.innerText = stats.sudahMengisi || 0;
+          const eBelum = document.getElementById('stat-belum');
+          if (eBelum) eBelum.innerText = stats.belumMengisi || 0;
+          const eSiswa = document.getElementById('stat-siswa');
+          if (eSiswa) eSiswa.innerText = formatRibuan(stats.totalPesertaDidik || 0);
+          const eLulus = document.getElementById('stat-lulus');
+          if (eLulus) eLulus.innerText = formatRibuan(stats.totalPesertaLulus || 0);
+          const eTidak = document.getElementById('stat-tidak-lulus');
+          if (eTidak) eTidak.innerText = formatRibuan(stats.totalPesertaTidakLulus || 0);
           updateCharts('Semua');
       }
+
+      function getStatsTotal(stats, totalKey, rowKey) {
+        if (totalKey === 'totalPenggunaanLpgKg') {
+          const calculatedFromRows = (stats?.rows || []).reduce((sum, row) => {
+            const tabung5 = toStatNumber(row && row.penggunaanLpg5Kg);
+            const tabung12 = toStatNumber(row && row.penggunaanLpg12Kg);
+            const tabung50 = toStatNumber(row && row.penggunaanLpg50Kg);
+            return sum + (tabung5 * 5.5) + (tabung12 * 12) + (tabung50 * 50);
+          }, 0);
+          if (calculatedFromRows > 0) return calculatedFromRows;
+        }
+
+        const directValue = toStatNumber(stats && stats[totalKey]);
+        if (directValue > 0) return directValue;
+        return (stats?.rows || []).reduce((sum, row) => sum + toStatNumber(row && row[rowKey]), 0);
+      }
+
+      function isKelangkaanYa(value) {
+        const normalized = String(value || '').trim().toLowerCase();
+        return normalized === 'ya' || normalized === 'iya' || normalized === '1';
+      }
+
+      function getKecamatanMetricMap(stats) {
+        const map = {};
+        const rows = stats?.rows || [];
+
+        Object.keys(stats?.kecamatanData || {}).forEach(kec => {
+            const item = stats.kecamatanData[kec] || {};
+            map[kec] = {
+              total: item.total || 0,
+              sudah: item.sudah || 0,
+              totalPesertaDidik: item.totalPesertaDidik || 0,
+              totalPesertaLulus: item.totalPesertaLulus || 0,
+              totalPesertaTidakLulus: item.totalPesertaTidakLulus || 0
+            };
+        });
+
+        if (Object.keys(map).length === 0 && rows.length > 0) {
+           rows.forEach(row => {
+             const kec = row.kecamatan || 'Tidak diketahui';
+             if (!map[kec]) {
+               map[kec] = { total: 0, sudah: 0, totalPesertaDidik: 0, totalPesertaLulus: 0, totalPesertaTidakLulus: 0 };
+             }
+             map[kec].total += 1;
+             if (row.status === 'Sudah Mengisi') map[kec].sudah += 1;
+             map[kec].totalPesertaDidik += (parseInt(row.jumlahPesertaDidik) || 0);
+             map[kec].totalPesertaLulus += (parseInt(row.jumlahPesertaLulus) || 0);
+             map[kec].totalPesertaTidakLulus += (parseInt(row.jumlahPesertaTidakLulus) || 0);
+           });
+        }
+
+        return map;
+      }
       
-      function updateCharts(selectedStatus) {
+      function updateCharts(selectedMetric) {
         if (!allStatsData) return;
 
         document.querySelectorAll('.stat-card.clickable').forEach(card => card.classList.remove('active'));
-        if (selectedStatus === 'Sudah Mengisi') document.getElementById('stat-card-sudah').classList.add('active');
-        else if (selectedStatus === 'Belum Mengisi') document.getElementById('stat-card-belum').classList.add('active');
+        const activeCardMap = {
+          'Sudah Mengisi': 'stat-card-sudah',
+          'Belum Mengisi': 'stat-card-belum',
+          'Total Siswa': 'stat-card-siswa',
+          'Total Lulus': 'stat-card-lulus',
+          'Total Tidak Lulus': 'stat-card-tidak-lulus'
+        };
+        const activeCardId = activeCardMap[selectedMetric];
+        if (activeCardId) {
+            const activeCard = document.getElementById(activeCardId);
+            if (activeCard) activeCard.classList.add('active');
+        }
 
-        const { totalSchools, sudahMengisi, belumMengisi, kecamatanData } = allStatsData;
+        const { totalSchools, sudahMengisi, belumMengisi, totalPesertaDidik, totalPesertaLulus, totalPesertaTidakLulus } = allStatsData;
         const progressBar = document.getElementById('overall-progress');
         const overallText = document.getElementById('overall-text');
         const kabChartTitle = document.getElementById('kabupaten-chart-title');
@@ -1853,23 +2390,42 @@
         let overallPercentage = 0;
         let progressBgClass = 'bg-success';
         
-        if (selectedStatus === 'Sudah Mengisi') {
+        if (selectedMetric === 'Sudah Mengisi') {
             overallPercentage = totalSchools > 0 ? (sudahMengisi / totalSchools * 100) : 0;
-            overallText.innerText = `${sudahMengisi} dari ${totalSchools} Satuan Pendidikan sudah mengisi kolom Ketersediaan Perpustakaan.`;
-            kabChartTitle.innerText = `Persentase Satuan Pendidikan yang Sudah Mengisi Data Perpustakaan`;
-            kecChartTitle.innerText = `Persentase per Kecamatan (Status: Sudah Mengisi Data)`;
+            overallText.innerText = `${sudahMengisi} dari ${totalSchools} Sekolah sudah mengisi data.`;
+            kabChartTitle.innerText = `Ringkasan Sekolah yang Sudah Mengisi`;
+            kecChartTitle.innerText = `Jumlah Sekolah yang Sudah Mengisi per Kecamatan`;
             progressBgClass = 'bg-success';
-        } else if (selectedStatus === 'Belum Mengisi') {
+        } else if (selectedMetric === 'Belum Mengisi') {
             overallPercentage = totalSchools > 0 ? (belumMengisi / totalSchools * 100) : 0;
-            overallText.innerText = `${belumMengisi} dari ${totalSchools} Satuan Pendidikan belum mengisi kolom Ketersediaan Perpustakaan.`;
-            kabChartTitle.innerText = `Persentase Satuan Pendidikan yang Belum Mengisi Data Perpustakaan`;
-            kecChartTitle.innerText = `Persentase per Kecamatan (Status: Belum Mengisi Data)`;
+            overallText.innerText = `${belumMengisi} dari ${totalSchools} Sekolah belum mengisi data.`;
+            kabChartTitle.innerText = `Ringkasan Sekolah yang Belum Mengisi Data`;
+            kecChartTitle.innerText = `Jumlah Sekolah Belum Mengisi per Kecamatan`;
+            progressBgClass = 'bg-danger';
+        } else if (selectedMetric === 'Total Siswa') {
+            overallPercentage = totalSchools > 0 ? (sudahMengisi / totalSchools * 100) : 0;
+            overallText.innerText = `Total Peserta Didik dari seluruh sekolah yang sudah mengisi: ${formatRibuan(totalPesertaDidik || 0)} Siswa.`;
+            kabChartTitle.innerText = `Ringkasan Pengisian Data Kelulusan`;
+            kecChartTitle.innerText = `Total Peserta Didik per Kecamatan`;
+            progressBgClass = 'bg-primary';
+        } else if (selectedMetric === 'Total Lulus') {
+            overallPercentage = (totalPesertaDidik || 0) > 0 ? ((totalPesertaLulus || 0) / totalPesertaDidik * 100) : 0;
+            overallText.innerText = `Tingkat Kelulusan: ${formatRibuan(totalPesertaLulus || 0)} dari ${formatRibuan(totalPesertaDidik || 0)} Siswa Lulus (${overallPercentage.toFixed(1)}%).`;
+            kabChartTitle.innerText = `Persentase Siswa Lulus`;
+            kecChartTitle.innerText = `Total Siswa Lulus per Kecamatan`;
+            progressBgClass = 'bg-success';
+        } else if (selectedMetric === 'Total Tidak Lulus') {
+            overallPercentage = (totalPesertaDidik || 0) > 0 ? ((totalPesertaTidakLulus || 0) / totalPesertaDidik * 100) : 0;
+            overallText.innerText = `Tingkat Ketidaklulusan: ${formatRibuan(totalPesertaTidakLulus || 0)} dari ${formatRibuan(totalPesertaDidik || 0)} Siswa Tidak Lulus (${overallPercentage.toFixed(1)}%).`;
+            kabChartTitle.innerText = `Persentase Siswa Tidak Lulus`;
+            kecChartTitle.innerText = `Total Siswa Tidak Lulus per Kecamatan`;
             progressBgClass = 'bg-danger';
         } else {
+            selectedMetric = 'Semua';
             overallPercentage = totalSchools > 0 ? (sudahMengisi / totalSchools * 100) : 0;
-            overallText.innerText = `Menampilkan data keseluruhan: ${sudahMengisi} dari ${totalSchools} Satuan Pendidikan sudah mengisi kolom Ketersediaan Perpustakaan.`;
-            kabChartTitle.innerText = `Persentase Pengisian Data Perpustakaan`;
-            kecChartTitle.innerText = `Persentase Pengisian Data per Kecamatan`;
+            overallText.innerText = `Secara keseluruhan, ${overallPercentage.toFixed(1)}% sekolah telah mengisi data.`;
+            kabChartTitle.innerText = `Persentase Sekolah yang Sudah Mengisi Data`;
+            kecChartTitle.innerText = `Persentase Sekolah yang Sudah Mengisi per Kecamatan`;
             progressBgClass = 'bg-success';
         }
 
@@ -1878,32 +2434,53 @@
         progressBar.className = 'progress-bar';
         progressBar.classList.add(progressBgClass);
         
-        const labels = Object.keys(kecamatanData || {}).sort();
-        const chartPercentages = [];
-        const chartCounts = [];
+        const kecamatanData = getKecamatanMetricMap(allStatsData);
+        const rawLabels = Object.keys(kecamatanData || {});
+        let chartData = [];
 
-        labels.forEach(kec => {
+        rawLabels.forEach(kec => {
             const total = kecamatanData[kec].total;
             const sudah = kecamatanData[kec].sudah;
             const belum = total - sudah;
+            const item = kecamatanData[kec];
             
-            if (total === 0) {
-                chartPercentages.push(0);
-                chartCounts.push(0);
-                return;
+            let val = 0;
+            let cnt = 0;
+            
+            if (total > 0) {
+                if (selectedMetric === 'Belum Mengisi') {
+                    val = belum;
+                    cnt = total;
+                } else if (selectedMetric === 'Total Siswa') {
+                    val = item.totalPesertaDidik || 0;
+                    cnt = item.totalPesertaDidik || 0;
+                } else if (selectedMetric === 'Total Lulus') {
+                    val = item.totalPesertaLulus || 0;
+                    cnt = item.totalPesertaDidik || 0;
+                } else if (selectedMetric === 'Total Tidak Lulus') {
+                    val = item.totalPesertaTidakLulus || 0;
+                    cnt = item.totalPesertaDidik || 0;
+                } else {
+                    val = sudah;
+                    cnt = total;
+                }
             }
-            if (selectedStatus === 'Belum Mengisi') {
-                chartPercentages.push((belum / total * 100));
-                chartCounts.push(belum);
-            } else {
-                chartPercentages.push((sudah / total * 100));
-                chartCounts.push(sudah);
-            }
+            chartData.push({ label: kec, value: val, count: cnt });
         });
+
+        chartData.sort((a, b) => {
+            if (b.value !== a.value) return b.value - a.value;
+            return a.label.localeCompare(b.label);
+        });
+
+        const labels = chartData.map(d => d.label);
+        const chartValues = chartData.map(d => d.value);
+        const chartCounts = chartData.map(d => d.count);
         
-        const chartColors = selectedStatus === 'Belum Mengisi' 
-          ? { bg: 'rgba(220, 53, 69, 0.6)', border: 'rgba(220, 53, 69, 1)' }
-          : { bg: 'rgba(25, 135, 84, 0.6)', border: 'rgba(25, 135, 84, 1)' };
+        const chartColors = (selectedMetric === 'Belum Mengisi' || selectedMetric === 'Total Tidak Lulus')
+            ? { bg: 'rgba(220, 53, 69, 0.7)', border: 'rgba(220, 53, 69, 1)' } 
+            : (selectedMetric === 'Total Siswa' ? { bg: 'rgba(13, 110, 253, 0.7)', border: 'rgba(13, 110, 253, 1)' } 
+            : { bg: 'rgba(25, 135, 84, 0.7)', border: 'rgba(25, 135, 84, 1)' });
 
         const ctx = document.getElementById('kecamatanChart').getContext('2d');
         if(kecamatanChart) kecamatanChart.destroy();
@@ -1912,8 +2489,8 @@
             data: {
                 labels: labels,
                 datasets: [{
-                    label: `Persentase`,
-                    data: chartPercentages,
+                    label: `Total`,
+                    data: chartValues,
                     backgroundColor: chartColors.bg,
                     borderColor: chartColors.border,
                     borderWidth: 1
@@ -1922,7 +2499,7 @@
             options: {
                 responsive: true, maintainAspectRatio: false, indexAxis: 'y',
                 scales: {
-                    x: { beginAtZero: true, max: 100 },
+                    x: { beginAtZero: true },
                     y: { ticks: { autoSkip: false, font: { size: 10 } } }
                 },
                 plugins: {
@@ -1933,13 +2510,25 @@
                         formatter: (value, context) => {
                             const count = chartCounts[context.dataIndex];
                             if (value === 0) return null;
-                            return `${value.toFixed(1)}% (${count})`;
+                            if (selectedMetric === 'Total Lulus' || selectedMetric === 'Total Tidak Lulus') {
+                               let pct = count > 0 ? ((value / count) * 100).toFixed(1) : 0;
+                               return `${formatRibuan(value)} Siswa (${pct}%)`;
+                            } else if (selectedMetric === 'Total Siswa') {
+                               return `${formatRibuan(value)} Siswa`;
+                            }
+                            if (selectedMetric === 'Semua') {
+                                let pct = count > 0 ? ((value / count) * 100).toFixed(1).replace(/\.0$/, '') : 0;
+                                return `${pct}% (${value})`;
+                            }
+                            return `${value} Sekolah`;
                         }
                     }
                 }
             }
         });
       }
+
+
 
       if (statCardSudah) statCardSudah.addEventListener('click', function() {
           updateCharts(this.classList.contains('active') ? 'Semua' : 'Sudah Mengisi');
@@ -1949,7 +2538,20 @@
           updateCharts(this.classList.contains('active') ? 'Semua' : 'Belum Mengisi');
       });
 
+      if (statCardSiswa) statCardSiswa.addEventListener('click', function() {
+          updateCharts(this.classList.contains('active') ? 'Semua' : 'Total Siswa');
+      });
+
+      if (statCardLulus) statCardLulus.addEventListener('click', function() {
+          updateCharts(this.classList.contains('active') ? 'Semua' : 'Total Lulus');
+      });
+
+      if (statCardTidakLulus) statCardTidakLulus.addEventListener('click', function() {
+          updateCharts(this.classList.contains('active') ? 'Semua' : 'Total Tidak Lulus');
+      });
+
       npsnField.addEventListener('focus', function() {
+        if (isSchoolDetailLoading) return;
         handleSchoolSearch(true);
       });
 
@@ -1958,22 +2560,17 @@
       });
 
       npsnField.addEventListener('click', function() {
+        if (isSchoolDetailLoading) return;
         handleSchoolSearch(true);
       });
 
       npsnField.addEventListener('input', function() {
+        if (isSchoolDetailLoading) return;
         clearTimeout(debounceTimeout);
         debounceTimeout = setTimeout(() => handleSchoolSearch(false), 200);
       });
 
       if (jenisBangunanSelect) jenisBangunanSelect.addEventListener('change', toggleJenisBangunanLainnya);
-      if (radioPerpustakaanAda) radioPerpustakaanAda.addEventListener('change', function() {
-        applyKetersediaanPerpustakaanState('Ada');
-      });
-      if (radioPerpustakaanTidak) radioPerpustakaanTidak.addEventListener('change', function() {
-        applyKetersediaanPerpustakaanState('Tidak');
-      });
-      applyKetersediaanPerpustakaanState('');
 
       document.addEventListener('click', function(e) {
         if (!npsnField.contains(e.target) && !schoolSuggestions.contains(e.target)) {
@@ -1981,9 +2578,17 @@
         }
       });
 
-      loadAllSchools();
+      if (allSchools.length === 0) {
+        loadAllSchools().catch(() => {
+          setSchoolSearchFeedback('Data Sekolah belum dapat dimuat. Muat ulang halaman atau cek deployment Apps Script.', 'text-warning');
+        });
+      }
       window.addEventListener('load', function() {
-        loadAllSchools();
+        if (allSchools.length === 0) {
+          loadAllSchools().catch(() => {
+            setSchoolSearchFeedback('Data Sekolah belum dapat dimuat. Muat ulang halaman atau cek deployment Apps Script.', 'text-warning');
+          });
+        }
       });
       
       const fNoHpEl = document.getElementById('fNoHp');
@@ -2009,17 +2614,89 @@
         if (!schoolForm.reportValidity()) {
             return;
         }
-        
+        const jumlahLulusInput = document.getElementById('jumlah_peserta_lulus');
+        const jumlahDidikInput = document.getElementById('jumlah_peserta_didik');
+        const lulusValue = parseInt(jumlahLulusInput.value);
+        const didikValue = parseInt(jumlahDidikInput.value);
+
+        if (!isNaN(lulusValue) && !isNaN(didikValue) && didikValue > 0 && lulusValue > didikValue) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Tidak dapat menyimpan',
+                text: 'Jumlah siswa lulus (' + lulusValue + ') tidak boleh melebihi jumlah peserta didik (' + didikValue + ').',
+                confirmButtonText: 'OK',
+                allowOutsideClick: false,
+                allowEscapeKey: false
+            }).then(() => {
+                jumlahLulusInput.focus();
+                jumlahLulusInput.select();
+            });
+            return;
+        }
+
+        if (isNaN(lulusValue) || lulusValue === 0) {
+            Swal.fire({
+                title: 'Data Lulus 0',
+                text: 'Jumlah siswa lulus berisi 0 atau masih kosong. Apakah Anda yakin ingin menyimpan data ini?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Simpan',
+                cancelButtonText: 'Periksa Kembali',
+                reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    processSubmit();
+                }
+            });
+            return;
+        }
+
+        processSubmit();
+      }
+
+      function processSubmit() {
+        Swal.fire({
+            title: 'Konfirmasi Simpan',
+            text: 'Data akan disimpan dan tidak dapat dilakukan perubahan. Lanjutkan?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Ya, Simpan',
+            cancelButtonText: 'Batal',
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                executeSubmit();
+            }
+        });
+      }
+
+      function executeSubmit() {
         const btn = document.getElementById('submit-button');
         btn.disabled = true;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Mengirim...';
+        btn.innerHTML = isEditMode
+          ? '<i class="fas fa-spinner fa-spin me-2"></i>Menyimpan Perubahan...'
+          : '<i class="fas fa-spinner fa-spin me-2"></i>Mengirim...';
 
+        calculateLpgUsageTotal();
         const formFields = getFormPayload();
-
-        if (formFields.jenis_bangunan === '__lainnya__') {
-          formFields.jenis_bangunan = String(formFields.jenis_bangunan_lainnya || '').trim();
+        
+        // Memasukkan input tidak lulus yang sifatnya disabled
+        const inputTidakLulus = document.getElementById('jumlah_peserta_tidak_lulus');
+        if (inputTidakLulus && inputTidakLulus.value !== '') {
+            formFields['jumlah_peserta_tidak_lulus'] = inputTidakLulus.value;
         }
-        delete formFields.jenis_bangunan_lainnya;
+
+        const pernyataanLabel = document.querySelector('label[for="pernyataan_kepsek"]');
+        if (pernyataanLabel) {
+            formFields['pernyataan'] = pernyataanLabel.innerText.trim();
+        }
+        
+        const now = new Date();
+        const timestamp = now.toLocaleString('id-ID', {
+            year: 'numeric', month: '2-digit', day: '2-digit',
+            hour: '2-digit', minute: '2-digit', second: '2-digit'
+        });
+        formFields['timestamp'] = timestamp;
 
         const formData = {
           action: 'simpan',
@@ -2044,7 +2721,7 @@
                 btn.innerHTML = '<i class="fas fa-save me-2"></i>Simpan Data';
                 Swal.fire({
                     title: 'Berhasil!',
-                    text: 'Data perpustakaan berhasil disimpan.',
+                    text: isEditMode ? 'Data kelulusan berhasil diperbarui.' : 'Data kelulusan berhasil disimpan.',
                     icon: 'success',
                     confirmButtonText: 'OK',
                     allowOutsideClick: false,
@@ -2053,6 +2730,7 @@
                     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
                     window.location.reload();
                 });
+                isEditMode = false;
             } else {
                 Swal.fire('Gagal', res.message, 'error');
                 btn.disabled = false;
@@ -2075,6 +2753,7 @@
         window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
       });
       
+      calculateLpgUsageTotal();
       showPage('formulir');
     </script>
 </body>

@@ -3,9 +3,17 @@
 // Google Apps Script — REST API Backend
 // =========================================================
 
-const SPREADSHEET_ID = '1zAbLr36TEfNfaJcEOC-QltFKnMpN7larxiGkjLbUXGQ';
-const SHEET_DATA     = 'Data Perpustakaan';
-const SHEET_SEKOLAH  = 'Data';
+const SPREADSHEET_ID = '1e_B_B5OavaHXFkWomEQH-s8bJUjcwP7DA_50XMhc0xk';
+const SHEET_DATA_ALIASES = ['Data Sekolah', 'Data_SPPG'];
+
+function getDataSheet(ss) {
+  for (const sheetName of SHEET_DATA_ALIASES) {
+    const sheet = ss.getSheetByName(sheetName);
+    if (sheet) return sheet;
+  }
+
+  return null;
+}
 
 function normalizeHeader(value) {
   return String(value || '')
@@ -37,6 +45,26 @@ function toDisplayHeader(fieldKey) {
 
 function normalizeSubmittedValue(value) {
   return String(value === null || value === undefined ? '' : value).trim();
+}
+
+function parseSubmittedNumber(value) {
+  if (typeof value === 'number') return value;
+
+  const normalized = normalizeSubmittedValue(value).replace(',', '.');
+  if (!normalized) return NaN;
+
+  return Number(normalized);
+}
+
+function parseSheetNumber(value) {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : 0;
+
+  const raw = String(value === null || value === undefined ? '' : value).trim();
+  const normalized = raw.includes(',')
+    ? raw.replace(/\./g, '').replace(',', '.')
+    : raw;
+  const number = Number(normalized);
+  return Number.isFinite(number) ? number : 0;
 }
 
 const FIELD_ALIASES = {
@@ -124,7 +152,41 @@ const FIELD_ALIASES = {
   kondisi_ruang_perpustakaan: ['kondisi ruang perpustakaan'],
   jenis_bangunan: ['jenis bangunan', 'jenis bangunan yang digunakan saat ini'],
   jenis_bangunan_lainnya: ['jenis bangunan lainnya', 'lainnya'],
-  status_penggunaan_ruang_perpustakaan: ['status penggunaan ruang perpustakaan', 'bagaimana status penggunaan ruang perpustakaan saat ini']
+  status_penggunaan_ruang_perpustakaan: ['status penggunaan ruang perpustakaan', 'bagaimana status penggunaan ruang perpustakaan saat ini'],
+  penggunaan_lpg_5_5_kg: [
+    'penggunaan lpg 5 5 kg',
+    'penggunaan gas lpg tabung 5 5 kg',
+    'jumlah tabung lpg 5 5 kg',
+    'tabung 5 5 kg'
+  ],
+  penggunaan_lpg_12_kg: [
+    'penggunaan lpg 12 kg',
+    'penggunaan gas lpg tabung 12 kg',
+    'jumlah tabung lpg 12 kg',
+    'tabung 12 kg'
+  ],
+  penggunaan_lpg_50_kg: [
+    'penggunaan lpg 50 kg',
+    'penggunaan gas lpg tabung 50 kg',
+    'jumlah tabung lpg 50 kg',
+    'tabung 50 kg'
+  ],
+  total_penggunaan_lpg_kg: [
+    'total penggunaan lpg kg',
+    'total penggunaan gas lpg kg',
+    'total penggunaan dalam kg',
+    'total kg lpg'
+  ],
+  terjadi_kelangkaan_lpg: [
+    'kondisi ketersediaan',
+    'kondisi ketersediaan lpg',
+    'terjadi kelangkaan lpg',
+    'terjadi kelangkaan gas lpg',
+    'apakah terjadi kelangkaan gas lpg',
+    'kondisi ketersediaan gas lpg',
+    'kelangkaan gas lpg',
+    'ketersediaan lpg'
+  ]
 };
 
 function normalizeFieldIdentity(value) {
@@ -264,12 +326,53 @@ function setKondisiRuangPerpustakaanColumns(updatedRow, headerValues, selectedVa
   });
 }
 
+function ensureColumns(sheet, headerValues, requiredHeaders) {
+  const existingHeaders = headerValues.slice();
+  const normalizedHeaders = existingHeaders.map(normalizeFieldIdentity);
+  const headersToAdd = requiredHeaders.filter(header => {
+    return !normalizedHeaders.includes(normalizeFieldIdentity(header));
+  });
+
+  if (!headersToAdd.length) {
+    return existingHeaders;
+  }
+
+  const startColumn = existingHeaders.length + 1;
+  sheet.getRange(1, startColumn, 1, headersToAdd.length).setValues([headersToAdd])
+    .setBackground('#159646')
+    .setFontColor('#fff')
+    .setFontWeight('bold');
+
+  return existingHeaders.concat(headersToAdd);
+}
+
+function deleteColumnsByHeaders(sheet, headerValues, headersToDelete) {
+  const normalizedDeleteHeaders = headersToDelete.map(normalizeFieldIdentity);
+  const deleteIndexes = [];
+
+  headerValues.forEach((header, index) => {
+    if (normalizedDeleteHeaders.includes(normalizeFieldIdentity(header))) {
+      deleteIndexes.push(index + 1);
+    }
+  });
+
+  deleteIndexes.sort((a, b) => b - a).forEach(columnIndex => {
+    sheet.deleteColumn(columnIndex);
+  });
+
+  if (!deleteIndexes.length) {
+    return headerValues;
+  }
+
+  return sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+}
+
 function getSekolahSheetRecords() {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-  const sheet = ss.getSheetByName(SHEET_SEKOLAH);
+  const sheet = getDataSheet(ss);
 
   if (!sheet || sheet.getLastRow() < 2 || sheet.getLastColumn() < 1) {
-    return { success: false, message: 'Data sekolah belum tersedia.', records: [] };
+    return { success: false, message: 'Sheet Data Sekolah tidak ditemukan atau belum tersedia.', records: [] };
   }
 
   const lastRow = sheet.getLastRow();
@@ -278,33 +381,60 @@ function getSekolahSheetRecords() {
   const headers = values[0].map(normalizeHeader);
   const rawHeaders = values[0].map(value => String(value || '').trim());
 
-  const npsnIndex = findHeaderIndex(headers, ['npsn']);
-  const namaIndex = findHeaderIndex(headers, [
-    'nama sekolah',
-    'nama satuan pendidikan',
-    'nama',
-    'sekolah'
+  const npsnIndex = findHeaderIndex(headers, [
+    'npsn'
   ]);
+  const namaIndex = findHeaderIndex(headers, [
+    'nama',
+    'nama sekolah'
+  ]);
+  const statusSekolahIndex = findHeaderIndex(headers, [
+    'status_sekolah',
+    'Status Sekolah',
+    'status'
+  ]);
+  const jumlahPesertaDidikIndex = findHeaderIndex(headers, [
+    'jumlah_peserta_didik',
+    'jumlah peserta didik',
+    'jumlah siswa',
+    'jumlah_siswa'
+  ]);
+  const jumlahPesertaLulusIndex = findHeaderIndex(headers, [
+    'jumlah_peserta_lulus',
+    'jumlah peserta lulus',
+    'jumlah lulus'
+  ]);
+
   const kecamatanIndex = findHeaderIndex(headers, [
+    'kecamatan Sekolah',
     'kecamatan',
     'kec',
     'nama kecamatan'
+  ]);
+  const kelurahanDesaIndex = findHeaderIndex(headers, [
+    'kelurahan desa Sekolah',
+    'kelurahan/desa Sekolah',
+    'kelurahan Sekolah',
+    'desa Sekolah',
+    'kelurahan desa',
+    'kelurahan/desa',
+    'kelurahan',
+    'desa'
   ]);
   const bentukPendidikanIndex = findHeaderIndex(headers, [
     'bentuk pendidikan'
   ]);
   const alamatIndex = findHeaderIndex(headers, [
+    'alamat Sekolah',
     'alamat',
-    'alamat sekolah',
-    'alamat satuan pendidikan',
     'jalan',
     'alamat lengkap'
   ]);
 
-  if (npsnIndex === -1 || namaIndex === -1) {
+  if (npsnIndex === -1) {
     return {
       success: false,
-      message: 'Kolom NPSN atau nama sekolah tidak ditemukan pada sheet Data.',
+      message: 'Kolom NPSN tidak ditemukan pada sheet Data Sekolah.',
       records: []
     };
   }
@@ -313,7 +443,7 @@ function getSekolahSheetRecords() {
     .map(row => {
       const perpustakaanFields = [];
       const endColIndex = rawHeaders.length - 1;
-      const knownIndices = [npsnIndex, namaIndex, kecamatanIndex, alamatIndex];
+      const knownIndices = [npsnIndex, namaIndex, statusSekolahIndex, kecamatanIndex, kelurahanDesaIndex, jumlahPesertaDidikIndex, jumlahPesertaLulusIndex];
       const kondisiRuangHeaders = [
         'Ruang Perpus Baik',
         'Ruang Perpus Rusak Ringan',
@@ -338,7 +468,7 @@ function getSekolahSheetRecords() {
         let value = row[i];
 
         if (value instanceof Date) {
-          value = Utilities.formatDate(value, 'Asia/Jakarta', 'dd/MM/yyyy');
+          value = Utilities.formatDate(value, 'Asia/Jakarta', 'dd/MM/yyyy HH:mm:ss');
         } else if (value === null || value === undefined) {
           value = '';
         }
@@ -358,16 +488,89 @@ function getSekolahSheetRecords() {
         value: kondisiRuangPerpustakaan
       });
 
+      const npsn = String(row[npsnIndex] || '').trim();
+      const nama = namaIndex === -1 ? '' : String(row[namaIndex] || '').trim();
+
       return {
-        npsn: String(row[npsnIndex] || '').trim(),
-        nama: String(row[namaIndex] || '').trim(),
-        bentukPendidikan: bentukPendidikanIndex === -1 ? '' : String(row[bentukPendidikanIndex] || '').trim(),
+        npsn: npsn,
+        nama: nama,
+        statusSekolah: statusSekolahIndex === -1 ? '' : String(row[statusSekolahIndex] || '').trim(),
         kecamatan: kecamatanIndex === -1 ? '' : String(row[kecamatanIndex] || '').trim(),
+        kelurahanDesa: kelurahanDesaIndex === -1 ? '' : String(row[kelurahanDesaIndex] || '').trim(),
         alamat: alamatIndex === -1 ? '' : String(row[alamatIndex] || '').trim(),
+        jumlahPesertaDidik: jumlahPesertaDidikIndex === -1 ? '' : String(row[jumlahPesertaDidikIndex] || '').trim(),
+        jumlahPesertaLulus: jumlahPesertaLulusIndex === -1 ? '' : String(row[jumlahPesertaLulusIndex] || '').trim(),
         perpustakaanFields
       };
     })
-    .filter(row => row.npsn && row.nama);
+    .filter(row => row.nama);
+
+  return { success: true, records };
+}
+
+function getSppgListRecords() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheet = getDataSheet(ss);
+
+  if (!sheet || sheet.getLastRow() < 2 || sheet.getLastColumn() < 1) {
+    return { success: false, message: 'Sheet Data Sekolah tidak ditemukan atau belum tersedia.', records: [] };
+  }
+
+  const lastRow = sheet.getLastRow();
+  let lastColumn = sheet.getLastColumn();
+  const values = sheet.getRange(1, 1, lastRow, lastColumn).getValues();
+  const headers = values[0].map(normalizeHeader);
+
+  const npsnIndex = findHeaderIndex(headers, ['npsn', 'npsn sekolah']);
+  const namaIndex = findHeaderIndex(headers, ['nama', 'nama sekolah']);
+  const statusSekolahIndex = findHeaderIndex(headers, [
+    'status_sekolah',
+    'Status Sekolah',
+    'status'
+  ]);
+  const kecamatanIndex = findHeaderIndex(headers, ['kecamatan Sekolah', 'kecamatan']);
+  const kelurahanDesaIndex = findHeaderIndex(headers, [
+    'kelurahan desa Sekolah',
+    'kelurahan/desa Sekolah',
+    'kelurahan Sekolah',
+    'desa Sekolah',
+    'kelurahan desa',
+    'kelurahan/desa'
+  ]);
+  const alamatIndex = findHeaderIndex(headers, ['alamat Sekolah', 'alamat']);
+
+  const jumlahPesertaDidikIndex = findHeaderIndex(headers, [
+    'jumlah_peserta_didik',
+    'jumlah peserta didik',
+    'jumlah siswa',
+    'jumlah_siswa'
+  ]);
+  const jumlahPesertaLulusIndex = findHeaderIndex(headers, [
+    'jumlah_peserta_lulus',
+    'jumlah peserta lulus',
+    'jumlah lulus'
+  ]);
+
+  if (npsnIndex === -1) {
+    return { success: false, message: 'Kolom NPSN tidak ditemukan pada sheet Data Sekolah.', records: [] };
+  }
+
+  const records = values.slice(1)
+    .map(row => {
+      const npsn = String(row[npsnIndex] || '').trim();
+      const nama = namaIndex === -1 ? '' : String(row[namaIndex] || '').trim();
+      return {
+        npsn: npsn,
+        nama: nama,
+        statusSekolah: statusSekolahIndex === -1 ? '' : String(row[statusSekolahIndex] || '').trim(),
+        kecamatan: kecamatanIndex === -1 ? '' : String(row[kecamatanIndex] || '').trim(),
+        kelurahanDesa: kelurahanDesaIndex === -1 ? '' : String(row[kelurahanDesaIndex] || '').trim(),
+        alamat: alamatIndex === -1 ? '' : String(row[alamatIndex] || '').trim(),
+        jumlahPesertaDidik: jumlahPesertaDidikIndex === -1 ? '' : String(row[jumlahPesertaDidikIndex] || '').trim(),
+        jumlahPesertaLulus: jumlahPesertaLulusIndex === -1 ? '' : String(row[jumlahPesertaLulusIndex] || '').trim()
+      };
+    })
+    .filter(row => row.npsn);
 
   return { success: true, records };
 }
@@ -382,6 +585,17 @@ function jsonResponse(data) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
+function jsonpResponse(data, callback) {
+  const safeCallback = String(callback || '').trim();
+  if (!/^[A-Za-z_$][0-9A-Za-z_$\.]*$/.test(safeCallback)) {
+    return jsonResponse(data);
+  }
+
+  return ContentService
+    .createTextOutput(`${safeCallback}(${JSON.stringify(data)});`)
+    .setMimeType(ContentService.MimeType.JAVASCRIPT);
+}
+
 // =========================================================
 // doGet — Handle GET Request
 // Action: ?action=cariSekolah&npsn=XXXXXXXX
@@ -390,6 +604,7 @@ function jsonResponse(data) {
 
 function doGet(e) {
   const action = (e.parameter.action || '').toLowerCase();
+  const callback = (e.parameter.callback || '').trim();
 
   try {
     if (!action) {
@@ -401,20 +616,20 @@ function doGet(e) {
 
     if (action === 'carisekolah') {
       const npsn = (e.parameter.npsn || '').trim();
-      return jsonResponse(cariSekolahByNPSN(npsn));
+       return jsonpResponse(cariSekolahByNPSN(npsn), callback);
     }
 
     if (action === 'carisekolahlist') {
       const query = (e.parameter.q || '').trim();
-      return jsonResponse(cariSekolahList(query));
+      return jsonpResponse(cariSekolahList(query), callback);
     }
 
     if (action === 'rekap') {
-      return jsonResponse(getRekapData());
+      return jsonpResponse(getRekapData(), callback);
     }
 
     // Default: info API
-    return jsonResponse({
+    return jsonpResponse({
       success: true,
       app    : 'PUSTAKA API',
       version: '2.0',
@@ -426,7 +641,7 @@ function doGet(e) {
       }
     });
   } catch (err) {
-    return jsonResponse({ success: false, message: err.message });
+    return jsonpResponse({ success: false, message: err.message }, callback);
   }
 }
 
@@ -441,7 +656,7 @@ function doPost(e) {
     const action = (body.action || '').toLowerCase();
 
     if (action === 'simpan') {
-      return jsonResponse(simpanDataApar(body.data));
+      return jsonResponse(simpanDataPerpustakaan(body.data));
     }
 
     return jsonResponse({ success: false, message: 'Action tidak dikenali.' });
@@ -457,25 +672,11 @@ function doPost(e) {
 function initSpreadsheet() {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
 
-  // ── Sheet Daftar Sekolah ──
-  let sheetSekolah = ss.getSheetByName(SHEET_SEKOLAH);
-  if (!sheetSekolah) {
-    sheetSekolah = ss.insertSheet(SHEET_SEKOLAH);
-    sheetSekolah.getRange(1, 1, 1, 3)
-      .setValues([['NPSN', 'Nama Sekolah', 'Kecamatan']])
-      .setBackground('#34a853').setFontColor('#fff').setFontWeight('bold');
-    sheetSekolah.setFrozenRows(1);
-  }
-
-  // ── Sheet Data Perpustakaan ──
-  let sheetData = ss.getSheetByName(SHEET_DATA);
+  let sheetData = getDataSheet(ss);
   if (!sheetData) {
-    sheetData = ss.insertSheet(SHEET_DATA);
+    sheetData = ss.insertSheet(SHEET_DATA_ALIASES[0]);
     const h = [
-      'Timestamp', 'NPSN', 'Nama Sekolah', 'Kecamatan',
-      'Jml Total', 'Jml Baik', 'Jml Rusak', 'Jml Kedaluwarsa',
-      'Kapasitas (kg)', 'Jenis Media', 'Tempat Penyimpanan',
-      'Tgl Kedaluwarsa', 'Catatan'
+      'Nama Sekolah', 'Kecamatan Sekolah', 'NPSN', 'Status Sekolah'
     ];
     sheetData.getRange(1, 1, 1, h.length).setValues([h])
       .setBackground('#1a73e8').setFontColor('#fff').setFontWeight('bold');
@@ -497,68 +698,10 @@ function cariSekolahByNPSN(npsn) {
     return { success: false, message: sekolahData.message };
   }
 
-  const row = sekolahData.records.find(r => String(r.npsn).trim() === String(npsn).trim());
+  const row = sekolahData.records.find(r => String(r.npsn).trim().toLowerCase() === String(npsn).trim().toLowerCase());
 
   if (!row) {
-    return { success: false, message: 'NPSN tidak ditemukan. Pastikan NPSN sudah terdaftar.' };
-  }
-
-  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-
-  // --- Ambil Data Perpustakaan ---
-  const sheetApar = ss.getSheetByName(SHEET_DATA);
-  let aparList = [];
-  let tidakMemilikiApar = false;
-  let catatanTambahan = '';
-
-  if (sheetApar && sheetApar.getLastRow() >= 2) {
-    const rawApar = sheetApar.getRange(2, 1, sheetApar.getLastRow() - 1, 13).getValues();
-    const myApars = rawApar.filter(r => String(r[1]).trim() === String(npsn).trim());
-    
-    if (myApars.length > 0) {
-       // Ambil batch terbaru berdasarkan Timestamp
-       let latestTs = new Date(Math.max(...myApars.filter(e => e[0] instanceof Date).map(e => new Date(e[0]).getTime())));
-       // Jika timestamp aneh / bukan date, fallback manual
-       if (isNaN(latestTs.getTime())) {
-           latestTs = new Date(myApars[myApars.length - 1][0]);
-       }
-       
-       const latestBatch = myApars.filter(e => new Date(e[0]).getTime() === latestTs.getTime() || String(e[0]) === String(myApars[myApars.length - 1][0]));
-       
-       if (latestBatch.length > 0) {
-         if (latestBatch[0][10] === 'Tidak Memiliki Perpustakaan') {
-           tidakMemilikiApar = true;
-           catatanTambahan = latestBatch[0][12] || '';
-         } else {
-           catatanTambahan = latestBatch[0][12] || '';
-           aparList = latestBatch.map(a => {
-             let kondisi = '';
-             if (a[5] === 1) kondisi = 'Baik';
-             else if (a[6] === 1) kondisi = 'Rusak';
-             else if (a[7] === 1) kondisi = 'Kedaluwarsa';
-             
-             let tglExpObj = a[11];
-             let tglExpStr = '';
-             if (tglExpObj && tglExpObj instanceof Date) {
-                 const y = tglExpObj.getFullYear();
-                 const m = String(tglExpObj.getMonth() + 1).padStart(2, '0');
-                 const d = String(tglExpObj.getDate()).padStart(2, '0');
-                 tglExpStr = `${y}-${m}-${d}`;
-             } else {
-                 tglExpStr = tglExpObj || '';
-             }
-
-             return {
-               kondisi: kondisi,
-               kapasitas: a[8],
-               media: a[9],
-               tempatPenyimpanan: a[10],
-               tglExp: tglExpStr
-             };
-           });
-         }
-       }
-    }
+    return { success: false, message: 'NPSN tidak ditemukan. Pastikan data sudah terdaftar.' };
   }
 
   return {
@@ -566,22 +709,19 @@ function cariSekolahByNPSN(npsn) {
     sekolah: {
       npsn     : row.npsn,
       nama     : row.nama,
-      bentukPendidikan: row.bentukPendidikan,
+      statusSekolah: row.statusSekolah,
       kecamatan: row.kecamatan,
-      alamat   : row.alamat
+      kelurahanDesa: row.kelurahanDesa,
+      alamat   : row.alamat,
+      jumlahPesertaDidik: row.jumlahPesertaDidik,
+      jumlahPesertaLulus: row.jumlahPesertaLulus
     },
-    perpustakaanData: row.perpustakaanFields,
-    aparData: {
-      sudahMengisi: (aparList.length > 0 || tidakMemilikiApar),
-      tidakMemilikiApar: tidakMemilikiApar,
-      catatanTambahan: catatanTambahan,
-      apars: aparList
-    }
+    perpustakaanData: row.perpustakaanFields
   };
 }
 
 function cariSekolahList(query) {
-  const sekolahData = getSekolahSheetRecords();
+  const sekolahData = getSppgListRecords();
   if (!sekolahData.success) {
     return { success: false, message: sekolahData.message, sekolahs: [] };
   }
@@ -598,7 +738,9 @@ function cariSekolahList(query) {
     .map(r => ({
       npsn: r.npsn,
       nama: r.nama,
-      kecamatan: r.kecamatan
+      kecamatan: r.kecamatan,
+      kelurahanDesa: r.kelurahanDesa,
+      alamat: r.alamat
     }));
 
   return { success: true, sekolahs };
@@ -608,40 +750,46 @@ function cariSekolahList(query) {
 // SIMPAN DATA PERPUSTAKAAN
 // =========================================================
 
-function simpanDataApar(d) {
+function simpanDataPerpustakaan(d) {
   if (!d || !d.npsn || !d.namaSekolah || !d.formFields) {
     return { success: false, message: 'Data tidak lengkap.' };
   }
 
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-  const sheet = ss.getSheetByName(SHEET_SEKOLAH);
+  const sheet = getDataSheet(ss);
 
   if (!sheet) {
-    return { success: false, message: 'Sheet Data tidak ditemukan.' };
+    return { success: false, message: 'Sheet Data Sekolah tidak ditemukan.' };
   }
 
   const lastRow = sheet.getLastRow();
-  const lastColumn = sheet.getLastColumn();
+  let lastColumn = sheet.getLastColumn();
   if (lastRow < 2 || lastColumn < 1) {
-    return { success: false, message: 'Sheet Data belum memiliki data sekolah.' };
+    return { success: false, message: 'Sheet Data Sekolah belum memiliki data.' };
   }
 
-  const headerValues = sheet.getRange(1, 1, 1, lastColumn).getValues()[0];
+  let headerValues = sheet.getRange(1, 1, 1, lastColumn).getValues()[0];
+  headerValues = deleteColumnsByHeaders(sheet, headerValues, [
+    'Nama Lengkap Pengisi Kuesioner',
+    'Kontak Pengisi Kuesioner Whatsapp Aktif'
+  ]);
+
+  const writableLastColumn = headerValues.length;
   const normalizedHeaders = headerValues.map(normalizeHeader);
   const npsnIndex = findHeaderIndex(normalizedHeaders, ['npsn']);
 
   if (npsnIndex === -1) {
-    return { success: false, message: 'Kolom NPSN tidak ditemukan pada sheet Data.' };
+    return { success: false, message: 'Kolom NPSN tidak ditemukan pada sheet Data Sekolah.' };
   }
 
   const npsnColumnValues = sheet.getRange(2, npsnIndex + 1, lastRow - 1, 1).getValues();
-  const targetRowOffset = npsnColumnValues.findIndex(row => String(row[0] || '').trim() === String(d.npsn).trim());
+  const targetRowOffset = npsnColumnValues.findIndex(row => String(row[0] || '').trim().toLowerCase() === String(d.npsn).trim().toLowerCase());
   if (targetRowOffset === -1) {
-    return { success: false, message: 'Baris sekolah dengan NPSN tersebut tidak ditemukan pada sheet Data.' };
+    return { success: false, message: 'Baris data dengan NPSN tersebut tidak ditemukan pada sheet Data Sekolah.' };
   }
 
   const targetRow = targetRowOffset + 2;
-  const rowValues = sheet.getRange(targetRow, 1, 1, lastColumn).getValues()[0];
+  const rowValues = sheet.getRange(targetRow, 1, 1, writableLastColumn).getValues()[0];
   const formFields = d.formFields || {};
   const updatedRow = rowValues.slice();
   const now = new Date();
@@ -661,6 +809,8 @@ function simpanDataApar(d) {
       updatedRow[columnIndex] = normalizeSubmittedValue(formFields[fieldKey]);
     }
   });
+
+  // Removed LPG validation
 
   const alamatIndex = findHeaderIndex(normalizedHeaders, [
     'alamat',
@@ -683,11 +833,11 @@ function simpanDataApar(d) {
     updatedRow[waktuUpdateIndex] = now;
   }
 
-  sheet.getRange(targetRow, 1, 1, lastColumn).setValues([updatedRow]);
+  sheet.getRange(targetRow, 1, 1, writableLastColumn).setValues([updatedRow]);
 
   return {
     success: true,
-    message: 'Data perpustakaan berhasil disimpan.',
+    message: 'Data kelulusan berhasil disimpan.',
     timestamp: Utilities.formatDate(now, 'Asia/Jakarta', 'dd/MM/yyyy HH:mm:ss')
   };
 }
@@ -703,27 +853,57 @@ function getRekapData() {
   }
 
   let sudahMengisi = 0;
-  const totalApar = 0;
-  const aparBaik = 0;
-  const aparRusak = 0;
-  const aparKedaluwarsa = 0;
+  let totalPesertaDidik = 0;
+  let totalPesertaLulus = 0;
+  let totalPesertaTidakLulus = 0;
   const kecamatanData = {};
   const rows = [];
 
   sekolahData.records.forEach(record => {
     const kec = record.kecamatan || 'Tidak diketahui';
     const bentukPendidikan = record.bentukPendidikan || '';
-    const ketersediaanField = (record.perpustakaanFields || []).find(field => field.key === 'ketersediaan_perpustakaan');
-    const status = String(ketersediaanField && ketersediaanField.value || '').trim() ? 'Sudah Mengisi' : 'Belum Mengisi';
+    const hasKelulusanData = record.jumlahPesertaLulus !== undefined && record.jumlahPesertaLulus !== null && record.jumlahPesertaLulus !== '';
+    const status = hasKelulusanData ? 'Sudah Mengisi' : 'Belum Mengisi';
+
+    const fields = record.perpustakaanFields || [];
+    const findFieldValue = fieldKey => {
+      const field = fields.find(item => item.key === fieldKey);
+      return field ? field.value : '';
+    };
+    const timestampStr = findFieldValue('timestamp') || findFieldValue('waktu_update') || findFieldValue('waktuupdate') || '';
+
+    const pesertaDidik = parseInt(record.jumlahPesertaDidik) || 0;
+    const pesertaLulus = parseInt(record.jumlahPesertaLulus) || 0;
+    // Peserta tidak lulus dihitung dari selisih jika ada, atau dibaca dari field (tapi amannya dihitung)
+    // Namun kita bisa baca dari perpustakaanFields jika disave
+    const pesertaTidakLulusStr = findFieldValue('jumlah_peserta_tidak_lulus');
+    let pesertaTidakLulus = 0;
+    if (pesertaTidakLulusStr) {
+       pesertaTidakLulus = parseInt(pesertaTidakLulusStr) || 0;
+    } else {
+       pesertaTidakLulus = Math.max(0, pesertaDidik - pesertaLulus);
+    }
 
     if (!kecamatanData[kec]) {
-      kecamatanData[kec] = { total: 0, sudah: 0 };
+      kecamatanData[kec] = {
+        total: 0,
+        sudah: 0,
+        totalPesertaDidik: 0,
+        totalPesertaLulus: 0,
+        totalPesertaTidakLulus: 0
+      };
     }
     kecamatanData[kec].total++;
 
     if (status === 'Sudah Mengisi') {
       sudahMengisi++;
       kecamatanData[kec].sudah++;
+      totalPesertaDidik += pesertaDidik;
+      totalPesertaLulus += pesertaLulus;
+      totalPesertaTidakLulus += pesertaTidakLulus;
+      kecamatanData[kec].totalPesertaDidik += pesertaDidik;
+      kecamatanData[kec].totalPesertaLulus += pesertaLulus;
+      kecamatanData[kec].totalPesertaTidakLulus += pesertaTidakLulus;
     }
 
     rows.push({
@@ -731,8 +911,31 @@ function getRekapData() {
       nama: record.nama,
       bentukPendidikan: bentukPendidikan,
       kecamatan: kec,
-      status: status
+      status: status,
+      jumlahPesertaDidik: pesertaDidik,
+      jumlahPesertaLulus: pesertaLulus,
+      jumlahPesertaTidakLulus: pesertaTidakLulus,
+      timestamp: timestampStr
     });
+  });
+
+  rows.sort((a, b) => {
+    if (a.status === 'Sudah Mengisi' && b.status !== 'Sudah Mengisi') return -1;
+    if (a.status !== 'Sudah Mengisi' && b.status === 'Sudah Mengisi') return 1;
+    if (a.status === 'Sudah Mengisi' && b.status === 'Sudah Mengisi') {
+       const parseTime = (ts) => {
+         if (!ts) return 0;
+         let d = Date.parse(ts);
+         if (!isNaN(d)) return d;
+         const match = ts.match(/(\d{2})[\/\-](\d{2})[\/\-](\d{4})[\s\,]+(\d{2})[\:\.](\d{2})[\:\.](\d{2})/);
+         if (match) {
+           return new Date(match[3], match[2] - 1, match[1], match[4], match[5], match[6]).getTime();
+         }
+         return 0;
+       };
+       return parseTime(b.timestamp) - parseTime(a.timestamp);
+    }
+    return 0;
   });
 
   return {
@@ -741,8 +944,9 @@ function getRekapData() {
       totalSchools: sekolahData.records.length,
       sudahMengisi: sudahMengisi,
       belumMengisi: sekolahData.records.length - sudahMengisi,
-      totalApar, aparBaik, aparRusak, aparKedaluwarsa,
-      persentaseBaik: totalApar > 0 ? Math.round((aparBaik/totalApar)*100) : 0,
+      totalPesertaDidik: totalPesertaDidik,
+      totalPesertaLulus: totalPesertaLulus,
+      totalPesertaTidakLulus: totalPesertaTidakLulus,
       kecamatanData: kecamatanData,
       rows: rows
     }
@@ -754,31 +958,13 @@ function getRekapData() {
 // =========================================================
 
 function initSpreadsheet() {
-  const SPREADSHEET_ID = '1zAbLr36TEfNfaJcEOC-QltFKnMpN7larxiGkjLbUXGQ'; // Ganti jika ID Spreadsheet berbeda
-  const SHEET_SEKOLAH  = 'Data';
-  const SHEET_DATA     = 'Data Perpustakaan';
-
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
 
-  // ── Membuat Sheet Daftar Sekolah ──
-  let sheetSekolah = ss.getSheetByName(SHEET_SEKOLAH);
-  if (!sheetSekolah) {
-    sheetSekolah = ss.insertSheet(SHEET_SEKOLAH);
-    sheetSekolah.getRange(1, 1, 1, 3)
-      .setValues([['NPSN', 'Nama Sekolah', 'Kecamatan']])
-      .setBackground('#34a853').setFontColor('#fff').setFontWeight('bold');
-    sheetSekolah.setFrozenRows(1);
-  }
-
-  // ── Membuat Sheet Data Perpustakaan ──
-  let sheetData = ss.getSheetByName(SHEET_DATA);
+  let sheetData = getDataSheet(ss);
   if (!sheetData) {
-    sheetData = ss.insertSheet(SHEET_DATA);
+    sheetData = ss.insertSheet(SHEET_DATA_ALIASES[0]);
     const h = [
-      'Timestamp', 'NPSN', 'Nama Sekolah', 'Kecamatan',
-      'Jml Total', 'Jml Baik', 'Jml Rusak', 'Jml Kedaluwarsa',
-      'Kapasitas (kg)', 'Jenis Media', 'Tempat Penyimpanan',
-      'Tgl Kedaluwarsa', 'Catatan'
+      'Nama Sekolah', 'Kecamatan Sekolah', 'NPSN', 'Status Sekolah'
     ];
     sheetData.getRange(1, 1, 1, h.length).setValues([h])
       .setBackground('#1a73e8').setFontColor('#fff').setFontWeight('bold');
@@ -787,3 +973,4 @@ function initSpreadsheet() {
 
   return { success: true, message: 'Spreadsheet berhasil diinisialisasi.' };
 }
+
