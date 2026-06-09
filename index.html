@@ -2426,8 +2426,8 @@
             selectedMetric = 'Semua';
             overallPercentage = totalSchools > 0 ? (sudahMengisi / totalSchools * 100) : 0;
             overallText.innerText = `Secara keseluruhan, ${overallPercentage.toFixed(1)}% sekolah telah mengisi data.`;
-            kabChartTitle.innerText = `Persentase Sekolah yang Sudah Mengisi Data`;
-            kecChartTitle.innerText = `Persentase Sekolah yang Sudah Mengisi per Kecamatan`;
+            kabChartTitle.innerText = `Progress Sekolah yang Sudah Mengisi Data`;
+            kecChartTitle.innerText = `Status Pengisian Data per Kecamatan`;
             progressBgClass = 'bg-success';
         }
 
@@ -2519,8 +2519,7 @@
                                return `${formatRibuan(value)} Siswa`;
                             }
                             if (selectedMetric === 'Semua') {
-                                let pct = count > 0 ? ((value / count) * 100).toFixed(1).replace(/\.0$/, '') : 0;
-                                return `${pct}% (${value})`;
+                                return `${value}/${count}`;
                             }
                             return `${value} Sekolah`;
                         }
