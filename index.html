@@ -2448,26 +2448,32 @@
             
             let val = 0;
             let cnt = 0;
+            let orig = 0;
             
             if (total > 0) {
                 if (selectedMetric === 'Belum Mengisi') {
                     val = belum;
                     cnt = total;
+                    orig = belum;
                 } else if (selectedMetric === 'Total Siswa') {
                     val = item.totalPesertaDidik || 0;
                     cnt = item.totalPesertaDidik || 0;
+                    orig = val;
                 } else if (selectedMetric === 'Total Lulus') {
                     val = item.totalPesertaLulus || 0;
                     cnt = item.totalPesertaDidik || 0;
+                    orig = val;
                 } else if (selectedMetric === 'Total Tidak Lulus') {
                     val = item.totalPesertaTidakLulus || 0;
                     cnt = item.totalPesertaDidik || 0;
+                    orig = val;
                 } else {
-                    val = sudah;
+                    val = (sudah / total) * 100;
                     cnt = total;
+                    orig = sudah;
                 }
             }
-            chartData.push({ label: kec, value: val, count: cnt });
+            chartData.push({ label: kec, value: val, count: cnt, origValue: orig });
         });
 
         chartData.sort((a, b) => {
@@ -2478,6 +2484,7 @@
         const labels = chartData.map(d => d.label);
         const chartValues = chartData.map(d => d.value);
         const chartCounts = chartData.map(d => d.count);
+        const chartOrigValues = chartData.map(d => d.origValue);
         
         const chartColors = (selectedMetric === 'Belum Mengisi' || selectedMetric === 'Total Tidak Lulus')
             ? { bg: 'rgba(220, 53, 69, 0.7)', border: 'rgba(220, 53, 69, 1)' } 
@@ -2501,7 +2508,7 @@
             options: {
                 responsive: true, maintainAspectRatio: false, indexAxis: 'y',
                 scales: {
-                    x: { beginAtZero: true },
+                    x: { beginAtZero: true, max: selectedMetric === 'Semua' ? 100 : undefined },
                     y: { ticks: { autoSkip: false, font: { size: 10 } } }
                 },
                 plugins: {
@@ -2511,17 +2518,18 @@
                         font: { size: 10, weight: 'bold' },
                         formatter: (value, context) => {
                             const count = chartCounts[context.dataIndex];
-                            if (value === 0) return null;
+                            const origValue = chartOrigValues[context.dataIndex];
+                            if (origValue === 0) return null;
                             if (selectedMetric === 'Total Lulus' || selectedMetric === 'Total Tidak Lulus') {
-                               let pct = count > 0 ? ((value / count) * 100).toFixed(1) : 0;
-                               return `${formatRibuan(value)} Siswa (${pct}%)`;
+                               let pct = count > 0 ? ((origValue / count) * 100).toFixed(1) : 0;
+                               return `${formatRibuan(origValue)} Siswa (${pct}%)`;
                             } else if (selectedMetric === 'Total Siswa') {
-                               return `${formatRibuan(value)} Siswa`;
+                               return `${formatRibuan(origValue)} Siswa`;
                             }
                             if (selectedMetric === 'Semua') {
-                                return `${value}/${count}`;
+                                return `${origValue}/${count}`;
                             }
-                            return `${value} Sekolah`;
+                            return `${origValue} Sekolah`;
                         }
                     }
                 }
